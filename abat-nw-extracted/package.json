@@ -1,0 +1,27 @@
+{
+	"main": "index.html",
+	"name": "com.zemakhaliev.abat",
+	"description": "Интерактивный учебник",
+	"version": "1.1.5",
+	"window": {
+		"icon": "icons/абат.png",
+		"title": "Абат",
+		"width": 1920,
+		"height": 1080,
+		"position": "center",
+		"resizable": true,
+		"frame": true,
+		"kiosk": false,
+		"show": true
+	},
+	"user-agent": "Mozilla/5.0 (%osinfo) AppleWebKit/%webkit_ver (KHTML, like Gecko, Chrome, Safari) NWjs/%nwver",
+	"chromium-args": "--enable-node-worker --disable-plugins --disable-internal-flash --disable-popup-blocking --allow-file-access-from-files --disable-features=HardwareMediaKeyHandling --ignore-gpu-blacklist",
+	"c3-steam-mode": false,
+	"c3-app-icons": [
+		{
+			"src": "icons\\абат.png",
+			"width": 1385,
+			"height": 1385
+		}
+	]
+}

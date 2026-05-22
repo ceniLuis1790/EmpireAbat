@@ -1,0 +1,48 @@
+﻿# Archives / backups
+*.tar.gz
+*.zip
+*.rar
+*.7z
+
+# Logs
+*.log
+logs/
+
+# Temporary test files
+tmp_*
+tmp/
+temp/
+.tmp/
+
+# Verification screenshots
+*-verification.png
+*-after-fix.png
+*-route-verification.png
+
+# Claude local files
+.claude/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+venv/
+.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Build / cache
+dist/
+build/
+.cache/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

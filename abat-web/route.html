@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+	<title>Абат - дорожка заданий</title>
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
+	<meta name="generator" content="Scirra Construct">
+	<link rel="icon" type="image/png" href="icons/абат.png">
+	<link rel="stylesheet" href="style.css">
+	<style>
+		.route-forward-arrow,
+		.route-back-arrow {
+			position: fixed;
+			bottom: max(16px, env(safe-area-inset-bottom));
+			z-index: 10000;
+			width: clamp(58px, 9vmin, 78px);
+			height: clamp(58px, 9vmin, 78px);
+			border: 0;
+			border-radius: 50%;
+			background:
+				radial-gradient(circle at 32% 25%, #fff7ad 0 18%, transparent 19%),
+				linear-gradient(145deg, #7dd3fc 0%, #38bdf8 42%, #22c55e 100%);
+			box-shadow: 0 10px 24px rgba(14, 116, 144, 0.28), inset 0 -5px 0 rgba(15, 118, 110, 0.22), inset 0 4px 0 rgba(255, 255, 255, 0.55);
+			cursor: pointer;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			-webkit-tap-highlight-color: transparent;
+			touch-action: manipulation;
+			opacity: 0;
+			pointer-events: none;
+			transform: translateY(8px) scale(0.92);
+			transition: opacity 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+		}
+
+		.route-forward-arrow {
+			right: max(16px, env(safe-area-inset-right));
+		}
+
+		.route-back-arrow {
+			left: max(16px, env(safe-area-inset-left));
+			background:
+				radial-gradient(circle at 32% 25%, #fff7ad 0 18%, transparent 19%),
+				linear-gradient(145deg, #fda4af 0%, #fb7185 42%, #f97316 100%);
+			box-shadow: 0 10px 24px rgba(190, 18, 60, 0.25), inset 0 -5px 0 rgba(194, 65, 12, 0.22), inset 0 4px 0 rgba(255, 255, 255, 0.55);
+		}
+
+		.route-forward-arrow.is-visible,
+		.route-back-arrow.is-visible {
+			opacity: 1;
+			pointer-events: auto;
+			transform: translateY(0) scale(1);
+		}
+
+		.route-forward-arrow::before,
+		.route-back-arrow::before {
+			content: "";
+			width: 32%;
+			height: 32%;
+			border-bottom: clamp(5px, 0.9vmin, 8px) solid #ffffff;
+			border-radius: 4px;
+			filter: drop-shadow(0 3px 0 rgba(8, 47, 73, 0.22));
+		}
+
+		.route-forward-arrow::before {
+			border-right: clamp(5px, 0.9vmin, 8px) solid #ffffff;
+			transform: translateX(-8%) rotate(-45deg);
+		}
+
+		.route-back-arrow::before {
+			border-left: clamp(5px, 0.9vmin, 8px) solid #ffffff;
+			transform: translateX(8%) rotate(45deg);
+		}
+
+		.route-forward-arrow::after,
+		.route-back-arrow::after {
+			content: "";
+			position: absolute;
+			top: 16%;
+			width: 18%;
+			height: 18%;
+			background: #ffffff;
+			clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 56%, 79% 91%, 50% 70%, 21% 91%, 32% 56%, 2% 35%, 39% 35%);
+			opacity: 0.88;
+		}
+
+		.route-forward-arrow::after {
+			right: 18%;
+		}
+
+		.route-back-arrow::after {
+			left: 18%;
+		}
+
+		.route-forward-arrow:hover,
+		.route-back-arrow:hover {
+			filter: saturate(1.08) brightness(1.03);
+			transform: translateY(-2px) scale(1.03);
+		}
+
+		.route-forward-arrow:active,
+		.route-back-arrow:active {
+			transform: translateY(2px) scale(0.98);
+			box-shadow: 0 5px 14px rgba(14, 116, 144, 0.24), inset 0 -3px 0 rgba(15, 118, 110, 0.2);
+		}
+
+		.route-forward-arrow.route-ready-next {
+			animation: routeReadyPulse 1.35s ease-in-out infinite;
+		}
+
+		.route-win-like {
+			position: fixed;
+			top: 50%;
+			left: 50%;
+			z-index: 10001;
+			width: clamp(150px, 22vmin, 235px);
+			aspect-ratio: 772 / 766;
+			background-image: url("images/shared-1-sheet1.webp");
+			background-repeat: no-repeat;
+			background-size: 265.285% 267.363%;
+			background-position: 40.498% 0.078%;
+			filter: drop-shadow(0 18px 28px rgba(21, 83, 45, 0.25));
+			opacity: 0;
+			pointer-events: none;
+			transform: translate(-50%, -50%) scale(0.7);
+			transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.2, 1.35, 0.35, 1);
+		}
+
+		.route-win-like.is-visible {
+			opacity: 1;
+			transform: translate(-50%, -50%) scale(1);
+		}
+
+		@keyframes routeReadyPulse {
+			0%, 100% {
+				box-shadow: 0 10px 24px rgba(14, 116, 144, 0.28), inset 0 -5px 0 rgba(15, 118, 110, 0.22), inset 0 4px 0 rgba(255, 255, 255, 0.55);
+			}
+
+			50% {
+				box-shadow: 0 12px 32px rgba(34, 197, 94, 0.52), 0 0 0 8px rgba(34, 197, 94, 0.16), inset 0 -5px 0 rgba(15, 118, 110, 0.22), inset 0 4px 0 rgba(255, 255, 255, 0.55);
+			}
+		}
+	</style>
+</head>
+<body>
+	<button class="route-back-arrow" type="button" aria-label="Previous task"></button>
+	<button class="route-forward-arrow" type="button" aria-label="Следующее задание"></button>
+	<div class="route-win-like" aria-hidden="true"></div>
+	<noscript>
+		<div id="notSupportedWrap">
+			<h2 id="notSupportedTitle">This content requires JavaScript</h2>
+			<p class="notSupportedMessage">JavaScript appears to be disabled. Please enable it to view this content.</p>
+		</div>
+	</noscript>
+	<script>
+		const originalFetch = window.fetch.bind(window);
+
+		window.fetch = (input, init) => {
+			const url = typeof input === "string" ? input : input && input.url;
+
+			if (url && /(^|\/)data\.json($|[?#])/.test(url)) {
+				const nextUrl = typeof input === "string"
+					? input.replace(/data\.json(?=($|[?#]))/, "data-route.json")
+					: new Request(input.url.replace(/data\.json(?=($|[?#]))/, "data-route.json"), input);
+
+				return originalFetch(nextUrl, init);
+			}
+
+			return originalFetch(input, init);
+		};
+
+		document.addEventListener("DOMContentLoaded", () => {
+			const backArrow = document.querySelector(".route-back-arrow");
+			const forwardArrow = document.querySelector(".route-forward-arrow");
+			const winLike = document.querySelector(".route-win-like");
+			if (!backArrow || !forwardArrow || !winLike) return;
+			const winningAudioNames = new Set(["\u043f\u043e\u0431\u0435\u0434\u0430"]);
+			const victorySoundUrl = "media/\u043f\u043e\u0431\u0435\u0434\u0430.webm";
+			const clickSoundUrl = "media/\u0449\u0435\u043b\u0447\u043e\u043a.webm";
+			let winLikeTimer = 0;
+			let lastVictorySignalAt = 0;
+			let victoryWatchUntil = 0;
+
+			const taskRoute = new Map([
+				["ПазлСтраница", "ПазлСтр2"],
+				...Array.from({ length: 18 }, (_, index) => {
+					const pageNumber = index + 2;
+					return [`ПазлСтр${pageNumber}`, `ПазлСтр${pageNumber + 1}`];
+				})
+			]);
+			const previousTaskRoute = new Map(Array.from(taskRoute, ([from, to]) => [to, from]));
+
+			const getConstructRuntime = () => {
+				try {
+					return window.c3_runtimeInterface?._GetLocalRuntime?.()?.GetIRuntime?.() || null;
+				} catch (error) {
+					return null;
+				}
+			};
+
+			const getTargetLayoutName = (routeMap) => {
+				const runtime = getConstructRuntime();
+				let layoutName = "";
+				try {
+					layoutName = runtime?.layout?.name || "";
+				} catch (error) {
+					layoutName = "";
+				}
+
+				return routeMap.get(layoutName) || "";
+			};
+
+			const refreshArrows = () => {
+				backArrow.classList.toggle("is-visible", Boolean(getTargetLayoutName(previousTaskRoute)));
+				forwardArrow.classList.toggle("is-visible", Boolean(getTargetLayoutName(taskRoute)));
+			};
+
+			const hideRouteReady = () => {
+				forwardArrow.classList.remove("route-ready-next");
+				winLike.classList.remove("is-visible");
+				window.clearTimeout(winLikeTimer);
+			};
+
+			const playSoundFile = (url) => {
+				const audio = new Audio(url);
+				audio.play().catch(() => {});
+			};
+
+			const armVictoryWatch = () => {
+				victoryWatchUntil = Date.now() + 9000;
+			};
+
+			const isVictoryUrl = (url) => {
+				const text = String(url || "");
+				return text.includes(victorySoundUrl)
+					|| text.includes(encodeURI(victorySoundUrl))
+					|| text.includes("%D0%BF%D0%BE%D0%B1%D0%B5%D0%B4%D0%B0.webm");
+			};
+
+			const playVictorySound = () => {
+				const now = Date.now();
+				if (now - lastVictorySignalAt < 450) return;
+
+				lastVictorySignalAt = now;
+				playSoundFile(victorySoundUrl);
+			};
+
+			const showRouteReady = (source = "event") => {
+				if (source !== "audio") {
+					playVictorySound();
+				} else {
+					lastVictorySignalAt = Date.now();
+				}
+
+				winLike.classList.add("is-visible");
+				window.clearTimeout(winLikeTimer);
+				winLikeTimer = window.setTimeout(() => {
+					winLike.classList.remove("is-visible");
+				}, 5000);
+
+				forwardArrow.classList.add("route-ready-next");
+				refreshArrows();
+			};
+
+			window.addEventListener("route:task-complete", showRouteReady);
+
+			const patchVictoryFileSignal = () => {
+				if (!window.__routeVictoryFilePatched) {
+					const currentFetch = window.fetch?.bind(window);
+					if (currentFetch) {
+						window.fetch = (input, init) => {
+							const url = typeof input === "string" ? input : input && input.url;
+							if (Date.now() < victoryWatchUntil && isVictoryUrl(url)) {
+								window.setTimeout(() => showRouteReady("audio"), 120);
+							}
+
+							return currentFetch(input, init);
+						};
+					}
+
+					const originalOpen = window.XMLHttpRequest?.prototype?.open;
+					if (originalOpen) {
+						window.XMLHttpRequest.prototype.open = function (method, url, ...args) {
+							if (Date.now() < victoryWatchUntil && isVictoryUrl(url)) {
+								window.setTimeout(() => showRouteReady("audio"), 120);
+							}
+
+							return originalOpen.call(this, method, url, ...args);
+						};
+					}
+
+					const originalAudioPlay = window.HTMLMediaElement?.prototype?.play;
+					if (originalAudioPlay) {
+						window.HTMLMediaElement.prototype.play = function (...args) {
+							if (isVictoryUrl(this.currentSrc || this.src)) {
+								window.setTimeout(() => showRouteReady("audio"), 120);
+							}
+
+							return originalAudioPlay.apply(this, args);
+						};
+					}
+
+					window.__routeVictoryFilePatched = true;
+				}
+			};
+
+			const patchAudioCompletionSignal = () => {
+				const audioDomHandler = window.AudioDOMHandler;
+				if (audioDomHandler?.prototype && !audioDomHandler.prototype.__routeCompletionPatched) {
+					const originalPlay = audioDomHandler.prototype._Play;
+
+					if (typeof originalPlay === "function") {
+						audioDomHandler.prototype._Play = function (data) {
+							if (winningAudioNames.has(data?.originalUrl)) {
+								window.setTimeout(() => showRouteReady("audio"), 120);
+							}
+
+							return originalPlay.call(this, data);
+						};
+
+						audioDomHandler.prototype.__routeCompletionPatched = true;
+						return true;
+					}
+				}
+
+				const audioActs = window.C3?.Plugins?.Audio?.Acts;
+				if (!audioActs || audioActs.__routeCompletionPatched) return false;
+
+				const originalDoPlay = audioActs._DoPlay;
+				const originalPlayByName = audioActs.PlayByName;
+
+				if (typeof originalDoPlay === "function") {
+					audioActs._DoPlay = function (...args) {
+						const audioName = args[0]?.[0] || "";
+						if (winningAudioNames.has(audioName)) {
+							window.setTimeout(() => showRouteReady("audio"), 120);
+						}
+
+						return originalDoPlay.apply(this, args);
+					};
+				}
+
+				if (typeof originalPlayByName === "function") {
+					audioActs.PlayByName = function (...args) {
+						const audioName = args[1] || "";
+						if (winningAudioNames.has(audioName)) {
+							window.setTimeout(() => showRouteReady("audio"), 120);
+						}
+
+						return originalPlayByName.apply(this, args);
+					};
+				}
+
+				audioActs.__routeCompletionPatched = true;
+				return true;
+			};
+
+			const goToRouteTarget = (event, routeMap) => {
+				event.preventDefault();
+				event.stopPropagation();
+				hideRouteReady();
+				playSoundFile(clickSoundUrl);
+
+				const runtime = getConstructRuntime();
+				const targetLayoutName = getTargetLayoutName(routeMap);
+				if (!runtime || !targetLayoutName) return;
+
+				runtime.goToLayout(targetLayoutName);
+				backArrow.classList.remove("is-visible");
+				forwardArrow.classList.remove("is-visible");
+				window.setTimeout(refreshArrows, 450);
+			};
+
+			backArrow.addEventListener("click", (event) => goToRouteTarget(event, previousTaskRoute));
+			forwardArrow.addEventListener("click", (event) => goToRouteTarget(event, taskRoute));
+			document.addEventListener("pointerdown", armVictoryWatch, true);
+			document.addEventListener("pointerup", armVictoryWatch, true);
+			document.addEventListener("touchend", armVictoryWatch, true);
+			document.addEventListener("k
