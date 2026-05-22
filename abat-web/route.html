@@ -108,29 +108,6 @@
 			animation: routeReadyPulse 1.35s ease-in-out infinite;
 		}
 
-		.route-win-like {
-			position: fixed;
-			top: 50%;
-			left: 50%;
-			z-index: 10001;
-			width: clamp(150px, 22vmin, 235px);
-			aspect-ratio: 772 / 766;
-			background-image: url("images/shared-1-sheet1.webp");
-			background-repeat: no-repeat;
-			background-size: 265.285% 267.363%;
-			background-position: 40.498% 0.078%;
-			filter: drop-shadow(0 18px 28px rgba(21, 83, 45, 0.25));
-			opacity: 0;
-			pointer-events: none;
-			transform: translate(-50%, -50%) scale(0.7);
-			transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.2, 1.35, 0.35, 1);
-		}
-
-		.route-win-like.is-visible {
-			opacity: 1;
-			transform: translate(-50%, -50%) scale(1);
-		}
-
 		@keyframes routeReadyPulse {
 			0%, 100% {
 				box-shadow: 0 10px 24px rgba(14, 116, 144, 0.28), inset 0 -5px 0 rgba(15, 118, 110, 0.22), inset 0 4px 0 rgba(255, 255, 255, 0.55);
@@ -145,7 +122,6 @@
 <body>
 	<button class="route-back-arrow" type="button" aria-label="Previous task"></button>
 	<button class="route-forward-arrow" type="button" aria-label="Следующее задание"></button>
-	<div class="route-win-like" aria-hidden="true"></div>
 	<noscript>
 		<div id="notSupportedWrap">
 			<h2 id="notSupportedTitle">This content requires JavaScript</h2>
@@ -172,14 +148,15 @@
 		document.addEventListener("DOMContentLoaded", () => {
 			const backArrow = document.querySelector(".route-back-arrow");
 			const forwardArrow = document.querySelector(".route-forward-arrow");
-			const winLike = document.querySelector(".route-win-like");
-			if (!backArrow || !forwardArrow || !winLike) return;
+			if (!backArrow || !forwardArrow) return;
 			const winningAudioNames = new Set(["\u043f\u043e\u0431\u0435\u0434\u0430"]);
 			const victorySoundUrl = "media/\u043f\u043e\u0431\u0435\u0434\u0430.webm";
 			const clickSoundUrl = "media/\u0449\u0435\u043b\u0447\u043e\u043a.webm";
-			let winLikeTimer = 0;
 			let lastVictorySignalAt = 0;
 			let victoryWatchUntil = 0;
+			let dragStartPoint = null;
+			let routeDropCount = 0;
+			let routeFallbackComplete = false;
 
 			const taskRoute = new Map([
 				["ПазлСтраница", "ПазлСтр2"],
@@ -217,8 +194,6 @@
 
 			const hideRouteReady = () => {
 				forwardArrow.classList.remove("route-ready-next");
-				winLike.classList.remove("is-visible");
-				window.clearTimeout(winLikeTimer);
 			};
 
 			const playSoundFile = (url) => {
@@ -228,6 +203,49 @@
 
 			const armVictoryWatch = () => {
 				victoryWatchUntil = Date.now() + 9000;
+			};
+
+			const getPointerPoint = (event) => {
+				const point = event.changedTouches?.[0] || event.touches?.[0] || event;
+				return {
+					x: point.clientX || 0,
+					y: point.clientY || 0
+				};
+			};
+
+			const resetFallbackProgress = () => {
+				dragStartPoint = null;
+				routeDropCount = 0;
+				routeFallbackComplete = false;
+			};
+
+			const noteDragStart = (event) => {
+				armVictoryWatch();
+				dragStartPoint = getPointerPoint(event);
+			};
+
+			const noteDragEnd = (event) => {
+				armVictoryWatch();
+				if (!dragStartPoint || routeFallbackComplete) return;
+
+				const endPoint = getPointerPoint(event);
+				const distance = Math.hypot(endPoint.x - dragStartPoint.x, endPoint.y - dragStartPoint.y);
+				dragStartPoint = null;
+				if (distance < 35) return;
+				if (
+					endPoint.x < window.innerWidth * 0.08 ||
+					endPoint.x > window.innerWidth * 0.92 ||
+					endPoint.y < window.innerHeight * 0.14 ||
+					endPoint.y > window.innerHeight * 0.86
+				) {
+					return;
+				}
+
+				routeDropCount += 1;
+				if (routeDropCount >= 3) {
+					routeFallbackComplete = true;
+					window.setTimeout(() => showRouteReady(), 180);
+				}
 			};
 
 			const isVictoryUrl = (url) => {
@@ -251,12 +269,6 @@
 				} else {
 					lastVictorySignalAt = Date.now();
 				}
-
-				winLike.classList.add("is-visible");
-				window.clearTimeout(winLikeTimer);
-				winLikeTimer = window.setTimeout(() => {
-					winLike.classList.remove("is-visible");
-				}, 5000);
 
 				forwardArrow.classList.add("route-ready-next");
 				refreshArrows();
@@ -366,6 +378,7 @@
 				if (!runtime || !targetLayoutName) return;
 
 				runtime.goToLayout(targetLayoutName);
+				resetFallbackProgress();
 				backArrow.classList.remove("is-visible");
 				forwardArrow.classList.remove("is-visible");
 				window.setTimeout(refreshArrows, 450);
@@ -373,7 +386,21 @@
 
 			backArrow.addEventListener("click", (event) => goToRouteTarget(event, previousTaskRoute));
 			forwardArrow.addEventListener("click", (event) => goToRouteTarget(event, taskRoute));
-			document.addEventListener("pointerdown", armVictoryWatch, true);
-			document.addEventListener("pointerup", armVictoryWatch, true);
-			document.addEventListener("touchend", armVictoryWatch, true);
-			document.addEventListener("k
+			document.addEventListener("pointerdown", noteDragStart, true);
+			document.addEventListener("pointerup", noteDragEnd, true);
+			document.addEventListener("touchstart", noteDragStart, true);
+			document.addEventListener("touchend", noteDragEnd, true);
+			document.addEventListener("keydown", armVictoryWatch, true);
+
+			window.setInterval(refreshArrows, 300);
+			window.setInterval(patchAudioCompletionSignal, 300);
+			patchVictoryFileSignal();
+			window.setTimeout(refreshArrows, 800);
+			window.setTimeout(patchAudioCompletionSignal, 800);
+		});
+	</script>
+	<script src="scripts/modernjscheck.js"></script>
+	<script src="scripts/supportcheck.js"></script>
+	<script src="scripts/main.js" type="module"></script>
+</body>
+</html>

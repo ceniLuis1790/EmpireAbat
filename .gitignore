@@ -1,48 +1,32 @@
-﻿# Archives / backups
-*.tar.gz
-*.zip
-*.rar
-*.7z
+﻿# Large local backup archive.
+# Stored on external drive, not uploaded to GitHub.
+/abat-web.tar.gz
 
-# Logs
-*.log
-logs/
-
-# Temporary test files
-tmp_*
-tmp/
-temp/
-.tmp/
-
-# Verification screenshots
-*-verification.png
-*-after-fix.png
-*-route-verification.png
-
-# Claude local files
-.claude/
-
-# Secrets
+# Environment secrets
 .env
 .env.*
 !.env.example
 
-# Dependencies
-node_modules/
-venv/
-.venv/
+# Local assistant / IDE / tool settings
+.claude/
+*.local.json
+settings.local.*
 
-# Python cache
-__pycache__/
-*.pyc
+# Logs can accidentally contain tokens, paths, errors, private data
+*.log
+logs/
+**/logs/
 
-# Build / cache
-dist/
-build/
-.cache/
-
-# OS / IDE
-.DS_Store
-Thumbs.db
-.idea/
-.vscode/
+# Private keys / certificates / credentials
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.crt
+*.cer
+secrets.*
+credentials.*
+*secret*
+*token*
