@@ -88,7 +88,7 @@ public class MainActivity extends Activity {
             webView.setWebViewClient(new LocalBookClient());
             root.addView(webView, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
-            addNativeControls();
+            addNativeStatus();
             addLoadingOverlay();
             enterImmersiveMode();
             webView.loadUrl(START_URL);
@@ -97,9 +97,7 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void addNativeControls() {
-        TextView prev = makeArrow("‹");
-        TextView next = makeArrow("›");
+    private void addNativeStatus() {
         pagePill = new TextView(this);
         pagePill.setTextColor(Color.WHITE);
         pagePill.setTextSize(12f);
@@ -112,39 +110,14 @@ public class MainActivity extends Activity {
         pagePill.setBackground(pillBg);
         pagePill.setAlpha(0.86f);
 
-        FrameLayout.LayoutParams lpPrev = new FrameLayout.LayoutParams(dp(46), dp(58), Gravity.START | Gravity.CENTER_VERTICAL);
-        lpPrev.leftMargin = dp(8);
-        FrameLayout.LayoutParams lpNext = new FrameLayout.LayoutParams(dp(46), dp(58), Gravity.END | Gravity.CENTER_VERTICAL);
-        lpNext.rightMargin = dp(8);
         FrameLayout.LayoutParams lpPill = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(30), Gravity.TOP | Gravity.CENTER_HORIZONTAL);
         lpPill.topMargin = dp(10);
-
-        root.addView(prev, lpPrev);
-        root.addView(next, lpNext);
         root.addView(pagePill, lpPill);
-
-        prev.setOnClickListener(v -> runBookJs("if(typeof previousPageFun==='function'){previousPageFun();}"));
-        next.setOnClickListener(v -> runBookJs("if(typeof nextPageFun==='function'){nextPageFun();}"));
 
         webView.setOnTouchListener((v, event) -> {
             if (event.getActionMasked() == MotionEvent.ACTION_DOWN) enterImmersiveMode();
             return false;
         });
-    }
-
-    private TextView makeArrow(String symbol) {
-        TextView v = new TextView(this);
-        v.setText(symbol);
-        v.setTextColor(Color.WHITE);
-        v.setTextSize(34f);
-        v.setGravity(Gravity.CENTER);
-        v.setAlpha(0.72f);
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(0xA617202B);
-        bg.setCornerRadius(dp(23));
-        v.setBackground(bg);
-        v.setElevation(dp(3));
-        return v;
     }
 
     private void addLoadingOverlay() {
