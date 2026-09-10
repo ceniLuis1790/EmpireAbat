@@ -23,6 +23,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Prepare ABAT icon
+        run: |
+          rm -f android-test/app/src/main/res/drawable/app_icon.xml
+          base64 -d android-test/icon/app_icon.b64 > android-test/app/src/main/res/drawable/app_icon.jpg
+          file android-test/app/src/main/res/drawable/app_icon.jpg
+
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
@@ -46,11 +52,12 @@ jobs:
         run: |
           ls -lh android-test/app/build/outputs/apk/debug/app-debug.apk
           sha256sum android-test/app/build/outputs/apk/debug/app-debug.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose android-test/app/build/outputs/apk/debug/app-debug.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: ABAT-screen-test-apk
+          name: ABAT-native-v0.5-shell
           path: android-test/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
