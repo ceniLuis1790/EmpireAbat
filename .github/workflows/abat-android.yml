@@ -2,6 +2,12 @@ name: Build ABAT Android APK
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'android-test/**'
+      - '.github/workflows/abat-android.yml'
   push:
     branches:
       - chatgpt/abat-android-test
