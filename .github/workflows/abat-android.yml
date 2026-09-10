@@ -65,11 +65,14 @@ jobs:
 
       - name: Prepare Android signing tools
         run: |
-          mkdir -p signing-tools/lib
+          mkdir -p signing-tools/lib signing-tools/lib64
           cp "$ANDROID_HOME/build-tools/35.0.0/apksigner" signing-tools/
           cp "$ANDROID_HOME/build-tools/35.0.0/zipalign" signing-tools/
           cp "$ANDROID_HOME/build-tools/35.0.0/lib/apksigner.jar" signing-tools/lib/
+          if [ -f "$ANDROID_HOME/build-tools/35.0.0/lib64/libc++.so" ]; then cp "$ANDROID_HOME/build-tools/35.0.0/lib64/libc++.so" signing-tools/lib64/; fi
+          if [ -f "$ANDROID_HOME/emulator/lib64/libc++.so" ]; then cp "$ANDROID_HOME/emulator/lib64/libc++.so" signing-tools/lib64/; fi
           chmod +x signing-tools/apksigner signing-tools/zipalign
+          find signing-tools -maxdepth 2 -type f -ls
 
       - name: Upload Android signing tools
         uses: actions/upload-artifact@v4
