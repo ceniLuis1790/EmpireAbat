@@ -45,12 +45,14 @@ locally tested scenarios from external adoption.
 
 - `abat-web/server.js` serves the two HTML entry points, project data, scripts,
   styles and local assets over loopback HTTP. It uses a [standalone server
-  module](docs/CORE.md) and a checksum inventory of 284 public files.
+  module](docs/CORE.md) and a checksum inventory of 285 public files. A separate
+  adapter resets the ten shared slots when a new letter card game starts.
 - The Construct runtime renders the book in a canvas. The main entry loads
   `data.json`. The route page redirects that request to `data-route.json`
   and maps the overview and 19 exercise layouts to previous and next buttons.
   The adapter reads the original layout for puzzle 12 from the book when
-  exactly two matching objects are missing in the route export.
+  exactly two matching objects are missing in the route export. Layout 13
+  supports an on-screen keyboard as well as a physical one.
 - `abat-nw-extracted/` is the desktop export for comparison. The repository
   does not include an NW.js executable or an editable Construct project.
 - The [Android draft](https://github.com/ceniLuis1790/EmpireAbat/pull/1)
@@ -58,7 +60,9 @@ locally tested scenarios from external adoption.
 
 ## Develop and test
 
-From the repository root, install the pinned development tools and run the checks.
+On Linux with GNU tar, install the pinned development tools and run the checks
+from the repository root. For the independent number card demo, run
+`node tests/server/core.test.js --demo` and open the printed loopback address.
 
 ```sh
 npm ci --ignore-scripts
@@ -68,7 +72,8 @@ npm run release:check
 python3 -m unittest discover -s tests/tools -v
 ```
 
-The release check verifies inputs without producing an archive. The HTTP suite
+The release check verifies web inputs without producing an archive.
+The test suite also validates a separate Core archive in a temporary directory. The HTTP suite
 compares served assets with files on disk. Playwright operates
 the real canvas and checks the runtime state after navigation and puzzle moves.
 See [Testing](docs/TESTING.md) for Linux dependencies, a local browser override
