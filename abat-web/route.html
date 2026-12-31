@@ -166,11 +166,13 @@
 			const backArrow = document.querySelector(".route-back-arrow");
 			const forwardArrow = document.querySelector(".route-forward-arrow");
 			if (!backArrow || !forwardArrow) return;
-			const winningAudioNames = new Set(["\u043f\u043e\u0431\u0435\u0434\u0430"]);
 			const victorySoundUrl = "media/\u043f\u043e\u0431\u0435\u0434\u0430.webm";
 			const clickSoundUrl = "media/\u0449\u0435\u043b\u0447\u043e\u043a.webm";
-			let lastVictorySignalAt = 0;
-			let victoryWatchUntil = 0;
+			// Each exercise moves its own completion sprite onto the visible board.
+			// Read that signal directly, even when playback is disabled or cached.
+			const badges = [14, 15, 16, "", 2, 13, 3, 4, 6, 7, 8, 9, 20, 21, 10, 11, 12, 22, 23];
+			const rewards = new Map(badges.map((id, i) => ["ПазлСтр" + (i + 2), "Отлично" + id]));
+			let completedLayout = "";
 
 			const taskRoute = new Map([
 				["ПазлСтраница", "ПазлСтр2"],
@@ -189,25 +191,27 @@
 				}
 			};
 
-			const getTargetLayoutName = (routeMap) => {
-				const runtime = getConstructRuntime();
-				let layoutName = "";
+			const currentLayout = () => {
 				try {
-					layoutName = runtime?.layout?.name || "";
-				} catch (error) {
-					layoutName = "";
+					return getConstructRuntime()?.layout?.name || "";
+				} catch {
+					return ""; // Construct can briefly have no layout during a transition.
 				}
-
-				return routeMap.get(layoutName) || "";
 			};
 
 			const refreshArrows = () => {
-				backArrow.classList.toggle("is-visible", Boolean(getTargetLayoutName(previousTaskRoute)));
-				forwardArrow.classList.toggle("is-visible", Boolean(getTargetLayoutName(taskRoute)));
-			};
-
-			const hideRouteReady = () => {
-				forwardArrow.classList.remove("route-ready-next");
+				const name = currentLayout();
+				backArrow.classList.toggle("is-visible", previousTaskRoute.has(name));
+				forwardArrow.classList.toggle("is-visible", taskRoute.has(name));
+				if (completedLayout !== name) completedLayout = "";
+				if (!completedLayout && rewards.has(name)) {
+					const runtime = getConstructRuntime();
+					const badge = runtime?.objects[rewards.get(name)]?.getFirstInstance();
+					if (badge?.isVisible && badge.x > 0 && badge.x < 1920 && badge.y > 0 && badge.y < 1080) {
+						completedLayout = name;
+					}
+				}
+				forwardArrow.classList.toggle("route-ready-next", Boolean(completedLayout));
 			};
 
 			const playSoundFile = (url) => {
@@ -215,137 +219,23 @@
 				audio.play().catch(() => {});
 			};
 
-			const armVictoryWatch = () => {
-				victoryWatchUntil = Date.now() + 9000;
-			};
-
-			const isVictoryUrl = (url) => {
-				const text = String(url || "");
-				return text.includes(victorySoundUrl)
-					|| text.includes(encodeURI(victorySoundUrl))
-					|| text.includes("%D0%BF%D0%BE%D0%B1%D0%B5%D0%B4%D0%B0.webm");
-			};
-
-			const playVictorySound = () => {
-				const now = Date.now();
-				if (now - lastVictorySignalAt < 450) return;
-
-				lastVictorySignalAt = now;
+			window.addEventListener("route:task-complete", () => {
+				const name = currentLayout();
+				if (!rewards.has(name) || completedLayout === name) return;
+				completedLayout = name;
 				playSoundFile(victorySoundUrl);
-			};
-
-			const showRouteReady = (source = "event") => {
-				if (source !== "audio") {
-					playVictorySound();
-				} else {
-					lastVictorySignalAt = Date.now();
-				}
-
-				forwardArrow.classList.add("route-ready-next");
 				refreshArrows();
-			};
-
-			window.addEventListener("route:task-complete", showRouteReady);
-
-			const patchVictoryFileSignal = () => {
-				if (!window.__routeVictoryFilePatched) {
-					const currentFetch = window.fetch?.bind(window);
-					if (currentFetch) {
-						window.fetch = (input, init) => {
-							const url = typeof input === "string" ? input : input && input.url;
-							if (Date.now() < victoryWatchUntil && isVictoryUrl(url)) {
-								window.setTimeout(() => showRouteReady("audio"), 120);
-							}
-
-							return currentFetch(input, init);
-						};
-					}
-
-					const originalOpen = window.XMLHttpRequest?.prototype?.open;
-					if (originalOpen) {
-						window.XMLHttpRequest.prototype.open = function (method, url, ...args) {
-							if (Date.now() < victoryWatchUntil && isVictoryUrl(url)) {
-								window.setTimeout(() => showRouteReady("audio"), 120);
-							}
-
-							return originalOpen.call(this, method, url, ...args);
-						};
-					}
-
-					const originalAudioPlay = window.HTMLMediaElement?.prototype?.play;
-					if (originalAudioPlay) {
-						window.HTMLMediaElement.prototype.play = function (...args) {
-							if (isVictoryUrl(this.currentSrc || this.src)) {
-								window.setTimeout(() => showRouteReady("audio"), 120);
-							}
-
-							return originalAudioPlay.apply(this, args);
-						};
-					}
-
-					window.__routeVictoryFilePatched = true;
-				}
-			};
-
-			const patchAudioCompletionSignal = () => {
-				const audioDomHandler = window.AudioDOMHandler;
-				if (audioDomHandler?.prototype && !audioDomHandler.prototype.__routeCompletionPatched) {
-					const originalPlay = audioDomHandler.prototype._Play;
-
-					if (typeof originalPlay === "function") {
-						audioDomHandler.prototype._Play = function (data) {
-							if (winningAudioNames.has(data?.originalUrl)) {
-								window.setTimeout(() => showRouteReady("audio"), 120);
-							}
-
-							return originalPlay.call(this, data);
-						};
-
-						audioDomHandler.prototype.__routeCompletionPatched = true;
-						return true;
-					}
-				}
-
-				const audioActs = window.C3?.Plugins?.Audio?.Acts;
-				if (!audioActs || audioActs.__routeCompletionPatched) return false;
-
-				const originalDoPlay = audioActs._DoPlay;
-				const originalPlayByName = audioActs.PlayByName;
-
-				if (typeof originalDoPlay === "function") {
-					audioActs._DoPlay = function (...args) {
-						const audioName = args[0]?.[0] || "";
-						if (winningAudioNames.has(audioName)) {
-							window.setTimeout(() => showRouteReady("audio"), 120);
-						}
-
-						return originalDoPlay.apply(this, args);
-					};
-				}
-
-				if (typeof originalPlayByName === "function") {
-					audioActs.PlayByName = function (...args) {
-						const audioName = args[1] || "";
-						if (winningAudioNames.has(audioName)) {
-							window.setTimeout(() => showRouteReady("audio"), 120);
-						}
-
-						return originalPlayByName.apply(this, args);
-					};
-				}
-
-				audioActs.__routeCompletionPatched = true;
-				return true;
-			};
+			});
 
 			const goToRouteTarget = (event, routeMap) => {
 				event.preventDefault();
 				event.stopPropagation();
-				hideRouteReady();
+				completedLayout = "";
+				forwardArrow.classList.remove("route-ready-next");
 				playSoundFile(clickSoundUrl);
 
 				const runtime = getConstructRuntime();
-				const targetLayoutName = getTargetLayoutName(routeMap);
+				const targetLayoutName = routeMap.get(currentLayout());
 				if (!runtime || !targetLayoutName) return;
 
 				runtime.goToLayout(targetLayoutName);
@@ -356,17 +246,7 @@
 
 			backArrow.addEventListener("click", (event) => goToRouteTarget(event, previousTaskRoute));
 			forwardArrow.addEventListener("click", (event) => goToRouteTarget(event, taskRoute));
-			document.addEventListener("pointerdown", armVictoryWatch, true);
-			document.addEventListener("pointerup", armVictoryWatch, true);
-			document.addEventListener("touchstart", armVictoryWatch, true);
-			document.addEventListener("touchend", armVictoryWatch, true);
-			document.addEventListener("keydown", armVictoryWatch, true);
-
-			window.setInterval(refreshArrows, 300);
-			window.setInterval(patchAudioCompletionSignal, 300);
-			patchVictoryFileSignal();
-			window.setTimeout(refreshArrows, 800);
-			window.setTimeout(patchAudioCompletionSignal, 800);
+			window.setInterval(refreshArrows, 150);
 		});
 	</script>
 	<script src="scripts/modernjscheck.js"></script>

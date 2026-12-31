@@ -45,7 +45,7 @@ function createServer(root = __dirname) {
       return type;
     },
     // Only the route adapter has an inline script. See tests/server/http.test.js.
-    scriptHashes: ["sha256-ZdzBFa7qcSMgeeSBEsPHcrPlFbSZ+rVSfLNXeYm67/s="]
+    scriptHashes: ["sha256-A325VcPvg26NHR/BarDX8D8CwGg86Vkk6c11BRA2yDE="]
   });
 }
 
