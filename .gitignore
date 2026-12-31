@@ -30,3 +30,23 @@ secrets.*
 credentials.*
 *secret*
 *token*
+
+# Local development, browser checks and build output
+node_modules/
+playwright-report/
+test-results/
+blob-report/
+coverage/
+__pycache__/
+.venv/
+.gradle/
+local.properties
+*.apk
+*.aab
+*.apks
+*.tar.gz
+*.zip
+.DS_Store
+/abat_used_files.txt
+/tmp_game_index*.html
+/screen-*-debug.png
