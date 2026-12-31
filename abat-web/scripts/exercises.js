@@ -22,6 +22,11 @@ export function bindExercises(runtime) {
   panel.setAttribute("aria-label", "Управление заданиями");
   panel.className = "route-panel";
   panel.hidden = true;
+  // Construct listens on window. Without this boundary a keyboard tap can
+  // also press the canvas replay button underneath it in the school lesson.
+  for (const type of ["pointerdown", "pointerup", "pointermove", "pointercancel", "mousedown", "mouseup"]) {
+    panel.addEventListener(type, event => event.stopPropagation());
+  }
   document.body.append(panel);
   const back = button(panel, "route-back-arrow", "Предыдущее задание", true);
   const next = button(panel, "route-forward-arrow", "Следующее задание", true);
@@ -70,7 +75,7 @@ export function bindExercises(runtime) {
   menu.addEventListener("click", () => showMenu(choices.hidden));
   document.addEventListener("pointerdown", e => {
     if (!choices.hidden && e.target !== menu && !choices.contains(e.target)) showMenu(false);
-  });
+  }, { capture: true });
   document.addEventListener("keydown", e => {
     if (e.key === "Escape" && !choices.hidden) {
       showMenu(false);

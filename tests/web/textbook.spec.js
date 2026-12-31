@@ -226,12 +226,30 @@ test.describe("touch navigation in the school lesson", () => {
     }
     await tap(672, 160);
     await expectLayout(page, "Школа");
+    const toggle = page.getByRole("button", { name: "Клавиатура", exact: true });
+    await expect(toggle).toBeVisible();
+    const letters = ["с7", "у8", "р7", "т7", "э5", "л9", "п6", "а20", "ш7"];
+    const board = () => page.evaluate(names => {
+      const { objects } = window.c3_runtimeInterface._GetLocalRuntime().GetIRuntime();
+      const onScreen = name => {
+        const o = objects[name].getFirstInstance();
+        return !!o && o.isVisible && o.x > 0 && o.y > 0 && o.x < 1920 && o.y < 1080;
+      };
+      return { start: onScreen("кнопка"), placed: names.filter(onScreen), won: onScreen("ПЗДР") };
+    }, letters);
+    await expect.poll(board).toEqual({ start: true, placed: [], won: false });
     await tap(968, 382);
+    await expect.poll(board).toEqual({ start: false, placed: [], won: false });
     const keyboard = page.getByRole("group", { name: "Экранная клавиатура" });
-    await page.getByRole("button", { name: "Клавиатура", exact: true }).tap();
-    for (const key of ["С", "У", "Р", "Т", "Э", "Л", "П", "А", "Ш"]) {
+    await toggle.tap();
+    // At this viewport Ш overlaps the canvas restart control. Each tap must
+    // keep the previous letters on the board, including the final key.
+    for (const [i, key] of ["С", "У", "Р", "Т", "Э", "Л", "П", "А", "Ш"].entries()) {
       await expect(page.getByRole("status")).toHaveText("");
       await keyboard.getByRole("button", { name: key, exact: true }).tap();
+      await expect.poll(board, { message: `Place ${key} without restarting the lesson` }).toEqual({
+        start: false, placed: letters.slice(0, i + 1), won: i + 1 === letters.length
+      });
     }
     await expect(page.getByRole("status")).toHaveText("Задание выполнено");
     await expect(keyboard).toBeHidden();
