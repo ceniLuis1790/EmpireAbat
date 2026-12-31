@@ -124,8 +124,10 @@ async function enter(page, name) {
 }
 
 async function click(page, x, y, target, clickCount = 1) {
-  await page.mouse.click(x / 2, y / 2, { clickCount });
-  await enter(page, target);
+  await test.step(`navigate to ${target}`, async () => {
+    await page.mouse.click(x / 2, y / 2, { clickCount });
+    await enter(page, target);
+  });
 }
 
 async function visibleBadge(page, name) {
@@ -217,8 +219,16 @@ test("complete all 31 linked letter games using browser input", async ({ page })
         const button = objects.КнопкаНазадВМеню.getFirstInstance();
         return [button.x, button.y];
       });
-      // Construct recognises two quick taps on overlapping Back buttons as a double tap.
+      // Hover starts a sprite animation. Move before the pause so the hover
+      // frame is rendered separately from the time-limited tap (333 ms).
+      // A second tap near the previous one within 666 ms is a double tap.
+      await page.mouse.move(back[0] / 2, back[1] / 2);
       await page.waitForTimeout(700);
+      await page.waitForFunction(([x, y]) => {
+        const { objects } = window.c3_runtimeInterface._GetLocalRuntime().GetIRuntime();
+        const button = objects.КнопкаНазадВМеню.getFirstInstance();
+        return button.isVisible && button.containsPoint(x, y);
+      }, back);
       await click(page, ...back, "Элпаш");
       expect(errors).toEqual([]);
     });
