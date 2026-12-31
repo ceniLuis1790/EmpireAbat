@@ -21,7 +21,7 @@ function createStaticServer({ root, files, scriptHashes = [], resolveType = type
     return "'" + hash + "'";
   });
   const policy = [
-    "default-src 'self'", "base-uri 'none'", "object-src 'none'", "form-action 'none'",
+    "default-src 'self'", "frame-ancestors 'none'", "base-uri 'none'", "object-src 'none'", "form-action 'none'",
     "script-src 'self'" + sources.map(source => " " + source).join(""),
     "worker-src 'self' blob:", "style-src 'self' 'unsafe-inline'",
     "connect-src 'self' blob: data:", "img-src 'self' blob: data:", "media-src 'self' blob: data:"
@@ -33,6 +33,7 @@ function createStaticServer({ root, files, scriptHashes = [], resolveType = type
     res.setHeader("Cross-Origin-Resource-Policy", "same-origin");
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Referrer-Policy", "no-referrer");
+    res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
     res.setHeader("Content-Security-Policy", policy);
     res.setHeader("Cache-Control", "no-store");
 

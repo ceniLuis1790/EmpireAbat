@@ -11,8 +11,8 @@ test("review inventory covers only web runtime inputs and is reproducible", asyn
   const { inspect } = await import("../../tools/release.mjs");
   const first = await inspect();
   // This includes the wrapper and server, in addition to the public inventory.
-  assert.equal(first.sha256, "d9184f0e563e9a903129fa3a70744a3fe78000083e8f36e2d9b0242faaae3068");
-  assert.equal(first.reviewed, 288);
+  assert.equal(first.sha256, "ec55c0860b96f6146072f36cd180dd9bf786ee7b2abcfa44839562593f1819ab");
+  assert.equal(first.reviewed, 289);
   assert.equal(first.version, "1.1.6");
   assert.doesNotMatch(first.manifest, /node_modules|\.env|\.apk|\.log|README/);
   assert.deepEqual(await inspect(), first);
@@ -48,4 +48,26 @@ test("the project MIT notice matches only the nine approved paths", async () => 
     const comment = file.endsWith(".py") ? "#" : "//";
     assert.equal(source.split(/\r?\n/)[1], comment + " SPDX-License-Identifier: MIT", file);
   }
+});
+
+test("package only the two standalone MIT sources and license reproducibly", async t => {
+  const { execFileSync } = require("node:child_process");
+  const { coreArchive } = await import("../../tools/release.mjs");
+  const archive = await coreArchive();
+  assert.deepEqual(await coreArchive(), archive);
+  const names = execFileSync("tar", ["-tzf", "-"], { input: archive, encoding: "utf8" });
+  assert.deepEqual(names.trim().split("\n"), [
+    "LICENSES/MIT.txt", "abat-web/core/server.js", "tests/server/core.test.js"
+  ]);
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "core-release-"));
+  t.after(() => fs.rm(dir, { force: true, recursive: true }));
+  execFileSync("tar", ["-xzf", "-"], { input: archive, cwd: dir });
+  // This directory has no textbook, npm installation or repository metadata.
+  const env = { ...process.env };
+  delete env.NODE_TEST_CONTEXT;
+  execFileSync(process.execPath, ["--test", "tests/server/core.test.js"], { cwd: dir, env });
+  await fs.writeFile(path.join(dir, "unexpected.txt"), "not approved");
+  assert.deepEqual(await coreArchive(dir), archive);
+  await fs.appendFile(path.join(dir, "LICENSES/MIT.txt"), "changed");
+  await assert.rejects(coreArchive(dir), /Unreviewed Core input/);
 });
