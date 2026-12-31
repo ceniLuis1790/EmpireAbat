@@ -1,0 +1,133 @@
+const { test, expect } = require("@playwright/test");
+
+async function openBook(page, path, dataFile) {
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  page.on("console", message => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+  page.on("response", response => {
+    if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`);
+  });
+  page.on("requestfailed", request => {
+    errors.push(`${request.failure().errorText} ${request.url()}`);
+  });
+  const data = page.waitForResponse(`**/${dataFile}`);
+  const document = await page.goto(path);
+  expect(document.status()).toBe(200);
+  expect((await data).status()).toBe(200);
+  await expect(page.locator("canvas")).toBeVisible();
+  return errors;
+}
+
+// Read the same layout interface as route.html. Construct temporarily throws
+// between layouts, so wait for the requested scene and an active game loop.
+async function expectLayout(page, name) {
+  await page.waitForFunction(expected => {
+    try {
+      const runtime = window.c3_runtimeInterface?._GetLocalRuntime()?.GetIRuntime();
+      return runtime?.layout.name === expected && runtime.tickCount > 2;
+    } catch {
+      return false;
+    }
+  }, name, { timeout: 90_000 });
+}
+
+test("open the alphabet from the main menu and return home", async ({ page }) => {
+  const errors = await openBook(page, "/", "data.json");
+  await expectLayout(page, "Главное меню");
+  // Construct handles pointer events above the rendering canvas.
+  await page.mouse.click(192, 160);
+  await expectLayout(page, "Элпаш");
+  await page.mouse.click(40, 48);
+  await expectLayout(page, "Главное меню");
+  expect(errors).toEqual([]);
+});
+
+test("solve the first word puzzle and navigate the route", async ({ page }) => {
+  const errors = await openBook(page, "/route.html", "data-route.json");
+  await expectLayout(page, "ПазлСтраница");
+  const next = page.getByRole("button", { name: "Следующее задание" });
+  const back = page.getByRole("button", { name: "Previous task" });
+  await expect(back).toHaveCSS("pointer-events", "none");
+  await next.click();
+  await expectLayout(page, "ПазлСтр2");
+
+  // Three arbitrary drags used to trigger a victory without matching a piece.
+  for (let i = 0; i < 3; i++) {
+    await page.mouse.move(400, 270);
+    await page.mouse.down();
+    await page.mouse.move(460, 270, { steps: 4 });
+    await page.mouse.up();
+  }
+
+  // Only a solved puzzle should show both the runtime sprite and arrow pulse.
+  const pieces = [
+    ["аж", "роз"], ["кемс", "голуб"], ["ког", "фиол"], ["шаптал2", "черн"],
+    ["к1орни3", "зел4"], ["туьрка2", "жел"], ["етта3", "син"], ["Хьамц2", "кра"]
+  ];
+  for (const [piece, target] of pieces) {
+    await expect(next).not.toHaveClass(/route-ready-next/);
+    await test.step(`place ${piece}`, async () => {
+      const [from, to] = await page.evaluate(keys => {
+        const { objects } = window.c3_runtimeInterface._GetLocalRuntime().GetIRuntime();
+        return keys.map(key => {
+          const object = objects[key].getFirstInstance();
+          // 1920 × 1080 layout at half scale in this viewport.
+          return { x: object.x / 2, y: object.y / 2 };
+        });
+      }, [piece, target]);
+      await page.mouse.move(from.x, from.y);
+      await page.mouse.down();
+      await page.mouse.move(to.x, to.y, { steps: 4 });
+      await page.mouse.up();
+      await expect.poll(() => page.evaluate(key => {
+        const { objects } = window.c3_runtimeInterface._GetLocalRuntime().GetIRuntime();
+        return objects[key].getAllInstances().length;
+      }, piece)).toBe(0);
+    });
+  }
+  await expect.poll(() => page.evaluate(() => {
+    const { objects } = window.c3_runtimeInterface._GetLocalRuntime().GetIRuntime();
+    const sprite = objects.Отлично14.getFirstInstance();
+    return sprite.isVisible && sprite.y > 0 && sprite.y < 1080;
+  })).toBe(true);
+  await expect(next).toHaveClass(/route-ready-next/);
+  await next.click();
+  await expectLayout(page, "ПазлСтр3");
+  await back.click();
+  await expectLayout(page, "ПазлСтр2");
+  await back.click();
+  await expectLayout(page, "ПазлСтраница");
+  await expect(back).toHaveCSS("pointer-events", "none");
+  expect(errors).toEqual([]);
+});
+
+test.describe("touch navigation", () => {
+  const portrait = { width: 390, height: 844 };
+  const landscape = { width: 844, height: 390 };
+  // Chromium can report 0.9999997 for a fully visible element after rotation.
+  const inView = { ratio: 0.99999 };
+  test.use({ isMobile: true, hasTouch: true, viewport: portrait });
+
+  test("keep the canvas and route buttons in view after rotation", async ({ page }) => {
+    const errors = await openBook(page, "/route.html", "data-route.json");
+    await expectLayout(page, "ПазлСтраница");
+    const canvas = page.locator("canvas");
+    const next = page.getByRole("button", { name: "Следующее задание" });
+    const back = page.getByRole("button", { name: "Previous task" });
+    await expect(canvas).toBeInViewport(inView);
+    await expect.poll(async () => (await canvas.boundingBox()).width).toBe(portrait.width);
+    await expect(next).toBeInViewport(inView);
+    await next.tap();
+    await expectLayout(page, "ПазлСтр2");
+    await page.setViewportSize(landscape);
+    await expect.poll(async () => (await canvas.boundingBox()).height).toBe(landscape.height);
+    await expect(canvas).toBeInViewport(inView);
+    await expect(next).toBeInViewport(inView);
+    await expect(back).toBeInViewport(inView);
+    await back.tap();
+    await expectLayout(page, "ПазлСтраница");
+    expect(errors).toEqual([]);
+  });
+});
