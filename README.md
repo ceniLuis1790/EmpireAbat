@@ -14,7 +14,7 @@ created. The owner retains the original Construct project privately.
 See the [bilingual declaration](AUTHORSHIP.md) and [authors](AUTHORS.md).
 
 **Status** · Web development snapshot · Android [screen prototype](docs/ANDROID.md)
-· [Core under MIT](docs/CORE.md) · [Textbook distribution on hold](LICENSE)
+· [Embedded Core RC1](docs/CORE.md) · [Standalone Core](https://github.com/ceniLuis1790/EmpireAbat-Core) · [Textbook distribution on hold](LICENSE)
 
 [Русская документация](docs/INSTALLATION.md) · [Architecture](docs/ARCHITECTURE.md)
 · [Test guide](docs/TESTING.md) · [Contributing](CONTRIBUTING.md)
