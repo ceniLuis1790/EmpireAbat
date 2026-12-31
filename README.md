@@ -8,6 +8,11 @@ Teachers can open the exercise route directly. Developers can examine how
 the browser port loads a different starting layout and test the interaction
 between canvas exercises and HTML controls.
 
+[ceniLuis1790](https://github.com/ceniLuis1790) is the lead developer and
+maintainer and declares authorship of the original teaching materials they
+created. The owner retains the original Construct project privately.
+See the [bilingual declaration](AUTHORSHIP.md) and [authors](AUTHORS.md).
+
 **Status** · Web development snapshot · Android [screen prototype](docs/ANDROID.md)
 · [Distribution on hold](LICENSE)
 
@@ -39,10 +44,13 @@ locally tested scenarios from external adoption.
 ## How it works
 
 - `abat-web/server.js` serves the two HTML entry points, project data, scripts,
-  styles and local assets over loopback HTTP.
+  styles and local assets over loopback HTTP. It uses a [standalone server
+  module](docs/CORE.md) and a checksum inventory of 284 public files.
 - The Construct runtime renders the book in a canvas. The main entry loads
   `data.json`. The route page redirects that request to `data-route.json`
   and maps the overview and 19 exercise layouts to previous and next buttons.
+  The adapter reads the original layout for puzzle 12 from the book when
+  exactly two matching objects are missing in the route export.
 - `abat-nw-extracted/` is the desktop export for comparison. The repository
   does not include an NW.js executable or an editable Construct project.
 - The [Android draft](https://github.com/ceniLuis1790/EmpireAbat/pull/1)
@@ -56,10 +64,11 @@ From the repository root, install the pinned development tools and run the check
 npm ci --ignore-scripts
 npx playwright install chromium
 npm test
+npm run release:check
 python3 -m unittest discover -s tests/tools -v
 ```
 
-The HTTP suite compares served assets with files on disk. Playwright operates
+The release check verifies inputs without producing an archive. The HTTP suite compares served assets with files on disk. Playwright operates
 the real canvas and checks the runtime state after navigation and puzzle moves.
 See [Testing](docs/TESTING.md) for Linux dependencies, a local browser override
 and coverage limits. Report vulnerabilities through [Security](SECURITY.md).
@@ -72,5 +81,7 @@ The export identifies itself as 1.1.5. No public release is implied by that numb
 
 There is no repository-wide open-source license. [LICENSE](LICENSE) records
 the current status. Existing third-party licenses apply to their respective
-components. Do not assume permission to redistribute the textbook, runtime,
+components. The owner reserves rights to the educational content. MIT
+remains a proposal for [nine listed code files](docs/RIGHTS-REGISTER.md).
+No open-source grant has been made for the server module. Do not assume permission to redistribute the textbook, runtime,
 images, fonts, recordings or screenshots. See [third-party notices](THIRD_PARTY_NOTICES.md).
