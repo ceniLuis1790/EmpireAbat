@@ -13,6 +13,11 @@ The owner authorized MIT for the [nine named software files](LICENSE)
 after review of the code and its provenance. That review found no
 conflicting notices or inclusion of the exported runtime in those files.
 Copyright (c) 2026 ceniLuis1790. See the [complete MIT notice](LICENSES/MIT.txt).
+The shared web adapters and exercise styles are outside that grant.
+
+The [private comparison](docs/CONSTRUCT-AUDIT.md) identified project 1.1.5
+as the most likely source of the desktop export. This technical result
+does not establish authorship or rights to individual assets.
 
 The owner retains all rights in their own textbook, Chechen texts, exercises,
 artwork, audio, original Construct project and other educational materials.
@@ -33,6 +38,7 @@ authoring files was authorized.
 проверки их содержимого и истории не выявлены конфликтующие уведомления
 или включения кода экспортированного движка. Действует
 [полный текст MIT](LICENSES/MIT.txt) с указанием Copyright (c) 2026 ceniLuis1790.
+Общие веб-адаптеры и стили упражнений в этот перечень не входят.
 
 За автором остаются принадлежащие ему права на учебник, чеченские тексты,
 упражнения, иллюстрации, аудио, оригинальный проект Construct и другие
@@ -43,11 +49,10 @@ authoring files was authorized.
 
 ## Проверка происхождения
 
-Проверенные метаданные экспорта 1.1.5 и границы сверки описаны в
-[отчёте](CODEX-OSS-READINESS.md). Само наличие редактируемого проекта
-не подтверждает лицензии вложенных ресурсов. Для сверки нужны макеты,
-листы событий, типы объектов, сведения о сборке Construct и дополнениях,
-параметры HTML5/NW.js и условия Scirra на дату экспорта. Храните эти
-материалы и подтверждения прав вне публичной истории и артефактов CI.
+По результатам [закрытой сверки](docs/CONSTRUCT-AUDIT.md) наиболее
+вероятный источник настольного экспорта — проект 1.1.5. Техническое
+совпадение не подтверждает авторство и права на отдельные вложения.
+Храните исходные проекты, отчёты сверки и подтверждения прав вне
+публичной истории и артефактов CI.
 
 [Authors](AUTHORS.md) · [Реестр прав](docs/RIGHTS-REGISTER.md) · [LICENSE](LICENSE)

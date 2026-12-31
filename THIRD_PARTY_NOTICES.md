@@ -8,6 +8,21 @@ maintainer and author of their own educational materials. It does not establish
 third-party permissions. See the [rights register](docs/RIGHTS-REGISTER.md)
 and [LICENSE](LICENSE).
 
+## Current web inventory at `4ca3665`
+
+The [web manifest](abat-web/resources.sha256) lists 288 HTTP resources.
+Both entry pages load `scripts/book-adapter.js`, which imports
+`scripts/project-data.js` and `scripts/exercises.js`. They share
+`exercises.css`. These four integration files, both pages and all
+educational assets fall outside the project's nine-file MIT grant.
+
+A [private comparison](docs/CONSTRUCT-AUDIT.md) identified project 1.1.5
+as the most likely source of the desktop export. The web adapter restores
+33 playback references in memory. The resulting 443 playback actions
+reference 56 of the 57 audio files. Matching references to the desktop
+export establishes neither the origin of the recordings nor permission
+to redistribute them.
+
 ## Export inventory at `1fc1fe3`
 
 [The web port notes](abat-web/README.md) describe extraction from an NW.js build.
@@ -24,7 +39,7 @@ and has not authorized its publication.
 | Artwork | Each export has 210 WebP images and one PNG icon. The web port adds `assets/route-tab.png` (JPEG). The four root captures include three JPEGs named `abat-web*.png` and one PNG. | Document artists, image sources, permitted uses and screenshot rights before distributing images, promotional captures or a public demo. |
 | Fonts | Both `fonts/` directories contain the same two TTF files. The copyright records in the name tables identify `!22! Soft 1992` for Jikharev and `Copyright (c) ParaGraph, 1997. All rights reserved.` for Propisi. Neither supplies license text or a license URL in the name table. | Obtain terms for web embedding, source distribution and app bundling. File names beginning with `ofont.ru_` and embedding flags alone cannot establish those rights. |
 | Audio | In each `media/` directory, 57 files have the `.webm` suffix. FFprobe identifies 49 MP3 files and 8 WebM/Opus files. The container tags inspected supply no license. | Document the recording sources, performer permissions and licenses for speech, effects and any underlying works. |
-| Local integrations | `abat-web/server.js`, the custom parts of `abat-web/route.html`, `route_server.html` and two Python maintenance scripts have no identified license. Both route pages include Construct markup. | Verify authorship and separate original integration code from exported or copied code. |
+| Local integrations | At the time of upload, `abat-web/server.js`, the custom parts of `abat-web/route.html`, `route_server.html` and two Python maintenance scripts had no identified license. Both route pages included Construct markup. | The [current grant](LICENSE) covers the server and the two Python utilities. Verify rights to the mixed pages separately. |
 | Historical HTML | The four `tmp_game_index*.html` snapshots reference the Tailwind CDN and Google Fonts (Inter). These external references lack fixed artifact versions. | Verify the page and embedded content separately. Review the exact provider terms and notices before reusing any fetched files. Keep these snapshots outside the served tree. |
 
 Paths above refer to the audit revision. Recheck the file inventory with
@@ -116,11 +131,10 @@ integrity values in the npm registry. The MIT notices matched after
 whitespace normalization. Function signatures alone cannot establish
 identical implementations. The exact poly-decomp build remains unverified.
 
-The exported data lists 16 plugin types and six behaviors. Specific editor
-and add-on versions and the applicable Scirra agreement still require
-confirmation. The [export comparison](docs/CONSTRUCT-AUDIT.md) documents
-which evidence is available. The new book adapter is project integration
-code and is excluded from the nine MIT paths.
+The exported data lists 16 plugin types and six behaviors. The list alone
+cannot establish the exact components bundled or the terms that applied
+at export time. Confirm the applicable Scirra agreement and any separate
+add-on licenses before redistribution.
 
 Android SDK terms §§3.4–3.5 restrict redistribution of the SDK and preserve
 the terms of its open-source components. SDK notices include QEMU

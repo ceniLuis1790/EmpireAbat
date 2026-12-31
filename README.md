@@ -45,14 +45,17 @@ locally tested scenarios from external adoption.
 
 - `abat-web/server.js` serves the two HTML entry points, project data, scripts,
   styles and local assets over loopback HTTP. It uses a [standalone server
-  module](docs/CORE.md) and a checksum inventory of 285 public files. A separate
+  module](docs/CORE.md) and a checksum inventory of 288 public files. A separate
   adapter resets the ten shared slots when a new letter card game starts.
 - The Construct runtime renders the book in a canvas. The main entry loads
   `data.json`. The route page redirects that request to `data-route.json`
-  and maps the overview and 19 exercise layouts to previous and next buttons.
+  and opens the exercise map. Both pages offer a menu to select any of the
+  19 numbered exercises, restart the current one or return to the book.
   The adapter reads the original layout for puzzle 12 from the book when
   exactly two matching objects are missing in the route export. Layout 13
-  supports an on-screen keyboard as well as a physical one.
+  and the separate school activity support an on-screen keyboard. During
+  loading, the adapter restores the original letter-game victory sound for
+  33 actions using an existing recording. The files on disk stay unchanged.
 - `abat-nw-extracted/` is the desktop export for comparison. The repository
   does not include an NW.js executable or an editable Construct project.
 - The [Android draft](https://github.com/ceniLuis1790/EmpireAbat/pull/1)
@@ -84,7 +87,7 @@ and coverage limits. Report vulnerabilities through [Security](SECURITY.md).
 The [roadmap](ROADMAP.md) prioritizes rights clearance, repeatable browser
 checks and device testing. See the [changelog](CHANGELOG.md) for the history.
 The [web shell candidate](docs/RELEASE.md) is 1.1.6. The original Construct
-export remains at 1.1.5. Neither version has a public release here.
+export remains at [1.1.5](docs/CONSTRUCT-AUDIT.md). Neither version has a public release here.
 
 [Nine named software files](LICENSE) carry the [MIT License](LICENSES/MIT.txt)
 with Copyright (c) 2026 ceniLuis1790. They include the standalone local
