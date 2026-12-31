@@ -106,3 +106,24 @@ The local test configuration uses JUnit 4.13.2 (EPL-1.0) and Robolectric
 4.14.1 (MIT) according to their respective Maven POMs. These are test
 dependencies, excluded from the web candidate. Verify transitive notices
 separately before bundling any tools or publishing a reader build.
+
+## Additional checks in the third review
+
+The exported gl-matrix section and upstream 3.4.1 match in name, order and
+arity for 291 named functions. For poly-decomp the same check covers 28
+functions in 0.3.0. Both upstream package archives matched the SHA-512
+integrity values in the npm registry. The MIT notices matched after
+whitespace normalization. Function signatures alone cannot establish
+identical implementations. The exact poly-decomp build remains unverified.
+
+The exported data lists 16 plugin types and six behaviors. Specific editor
+and add-on versions and the applicable Scirra agreement still require
+confirmation. The [export comparison](docs/CONSTRUCT-AUDIT.md) documents
+which evidence is available. The new book adapter is project integration
+code and is excluded from the nine MIT paths.
+
+Android SDK terms §§3.4–3.5 restrict redistribution of the SDK and preserve
+the terms of its open-source components. SDK notices include QEMU
+(GPL-2.0-only) and SwiftShader (Apache-2.0). Gradle 8.9 and Android Gradle
+Plugin 8.7.3 use Apache-2.0. Retain the applicable notices for any tools
+redistributed separately. The Core candidate contains none of those tools.
