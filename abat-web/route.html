@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html>
+<html lang="ru">
 <head>
     <meta charset="UTF-8">
 	<title>Абат - дорожка заданий</title>
-	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 	<meta name="generator" content="Scirra Construct">
 	<link rel="icon" type="image/png" href="icons/абат.png">
 	<link rel="stylesheet" href="style.css">
@@ -117,11 +117,80 @@
 				box-shadow: 0 12px 32px rgba(34, 197, 94, 0.52), 0 0 0 8px rgba(34, 197, 94, 0.16), inset 0 -5px 0 rgba(15, 118, 110, 0.22), inset 0 4px 0 rgba(255, 255, 255, 0.55);
 			}
 		}
+		.route-keys, .route-toggle {
+			position: fixed;
+			z-index: 10001;
+			background: #13334e;
+			border-radius: 12px;
+			padding: 6px;
+			box-shadow: 0 2px 9px #102e4c40;
+		}
+		.route-toggle {
+			top: max(10px, env(safe-area-inset-top));
+			left: max(10px, env(safe-area-inset-left));
+			min-height: 44px;
+			padding: 8px 14px;
+			font: bold 15px system-ui, sans-serif;
+			color: white;
+			border: 1px solid #fff;
+			touch-action: manipulation;
+		}
+		.route-keys {
+			left: 50%;
+			transform: translateX(-50%);
+			bottom: max(5px, env(safe-area-inset-bottom));
+			width: min(600px, calc(100vw - 170px));
+			box-sizing: border-box;
+		}
+		.route-keys div {
+			display: flex;
+			justify-content: center;
+			gap: 3px;
+		}
+		.route-keys div + div { margin-top: 3px; }
+		.route-keys button {
+			flex: 0 1 8%;
+			min-width: 0;
+			min-height: clamp(26px, 8vh, 46px);
+			padding: 0;
+			border: none;
+			border-radius: 5px;
+			background: white;
+			color: #102e4c;
+			font: 600 17px system-ui, sans-serif;
+			touch-action: manipulation;
+		}
+		.route-keys button:active { background: #acebdc; }
+		@media (orientation: portrait) {
+			.route-keys {
+				width: min(600px, 99vw);
+				bottom: calc(82px + env(safe-area-inset-bottom));
+			}
+			.route-keys button { min-height: clamp(28px, 5vh, 46px); }
+		}
+		button:focus-visible { outline: 3px solid #ffc527; outline-offset: 2px; }
+		@media (prefers-reduced-motion: reduce) {
+			.route-back-arrow, .route-forward-arrow { transition: none; }
+			.route-forward-arrow.route-ready-next {
+				animation: none;
+				outline: 4px solid #007448;
+			}
+		}
+		.route-status {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			clip-path: inset(50%);
+			overflow: hidden;
+		}
 	</style>
 </head>
 <body>
-	<button class="route-back-arrow" type="button" aria-label="Previous task"></button>
-	<button class="route-forward-arrow" type="button" aria-label="Следующее задание"></button>
+	<button class="route-back-arrow" type="button" aria-label="Предыдущее задание" disabled></button>
+	<button class="route-forward-arrow" type="button" aria-label="Следующее задание" disabled></button>
+	<button class="route-toggle" type="button" aria-controls="route-keys" aria-expanded="false" hidden>Клавиатура</button>
+	<div class="route-keys" id="route-keys" role="group" aria-label="Экранная клавиатура" hidden></div>
+	<div class="route-status" role="status"></div>
 	<noscript>
 		<div id="notSupportedWrap">
 			<h2 id="notSupportedTitle">This content requires JavaScript</h2>
@@ -199,8 +268,47 @@
 				}
 			};
 
+			// Layout 13 listens for physical key codes. Provide the full Cyrillic
+			// keyboard and let the existing Construct events judge each key.
+			const keys = document.querySelector(".route-keys");
+			const toggle = document.querySelector(".route-toggle");
+			const status = document.querySelector(".route-status");
+			const keyboardLayout = "ПазлСтр13";
+			let showKeys = navigator.maxTouchPoints > 0;
+			const rows = [
+				["ЙЦУКЕНГШЩЗХЪ", "Q W E R T Y U I O P BracketLeft BracketRight"],
+				["ФЫВАПРОЛДЖЭ", "A S D F G H J K L Semicolon Quote"],
+				["ЯЧСМИТЬБЮЁ", "Z X C V B N M Comma Period Backquote"]
+			];
+			for (const [letters, codes] of rows) {
+				const row = document.createElement("div");
+				const positions = codes.split(" ");
+				for (const [i, letter] of [...letters].entries()) {
+					const button = document.createElement("button");
+					button.type = "button";
+					button.textContent = letter;
+					button.addEventListener("click", () => {
+						if (keys.hidden || currentLayout() !== keyboardLayout) return;
+						const code = positions[i].length === 1 ? "Key" + positions[i] : positions[i];
+						// This export checks numeric Keyboard.which as well as code.
+						const which = positions[i].length === 1 ? positions[i].charCodeAt(0) : {
+							BracketLeft: 219, BracketRight: 221, Semicolon: 186, Quote: 222,
+							Comma: 188, Period: 190, Backquote: 192
+						}[code];
+						for (const type of ["keydown", "keyup"]) {
+							window.dispatchEvent(new KeyboardEvent(type, {
+								code, key: letter.toLowerCase(), which, keyCode: which
+							}));
+						}
+					});
+					row.append(button);
+				}
+				keys.append(row);
+			}
 			const refreshArrows = () => {
 				const name = currentLayout();
+				backArrow.disabled = !previousTaskRoute.has(name);
+				forwardArrow.disabled = !taskRoute.has(name);
 				backArrow.classList.toggle("is-visible", previousTaskRoute.has(name));
 				forwardArrow.classList.toggle("is-visible", taskRoute.has(name));
 				if (completedLayout !== name) completedLayout = "";
@@ -212,7 +320,17 @@
 					}
 				}
 				forwardArrow.classList.toggle("route-ready-next", Boolean(completedLayout));
+				const message = completedLayout ? "Задание выполнено" : "";
+				if (status.textContent !== message) status.textContent = message;
+				toggle.hidden = name !== keyboardLayout || Boolean(completedLayout);
+				keys.hidden = toggle.hidden || !showKeys;
+				toggle.setAttribute("aria-expanded", String(!keys.hidden));
 			};
+
+			toggle.addEventListener("click", () => {
+				showKeys = !showKeys;
+				refreshArrows();
+			});
 
 			const playSoundFile = (url) => {
 				const audio = new Audio(url);

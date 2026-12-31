@@ -53,7 +53,7 @@ test("solve the first word puzzle and navigate the route", async ({ page }) => {
   const errors = await openBook(page, "/route.html", "data-route.json");
   await expectLayout(page, "ПазлСтраница");
   const next = page.getByRole("button", { name: "Следующее задание" });
-  const back = page.getByRole("button", { name: "Previous task" });
+  const back = page.getByRole("button", { name: "Предыдущее задание" });
   await expect(back).toHaveCSS("pointer-events", "none");
   await next.click();
   await expectLayout(page, "ПазлСтр2");
@@ -116,7 +116,7 @@ test.describe("touch navigation", () => {
     await expectLayout(page, "ПазлСтраница");
     const canvas = page.locator("canvas");
     const next = page.getByRole("button", { name: "Следующее задание" });
-    const back = page.getByRole("button", { name: "Previous task" });
+    const back = page.getByRole("button", { name: "Предыдущее задание" });
     await expect(canvas).toBeInViewport(inView);
     await expect.poll(async () => (await canvas.boundingBox()).width).toBe(portrait.width);
     await expect(next).toBeInViewport(inView);
@@ -158,6 +158,57 @@ test.describe("touch navigation", () => {
     await expect(next).toHaveClass(/route-ready-next/);
     await back.tap();
     await expectLayout(page, "ПазлСтраница");
+    expect(errors).toEqual([]);
+  });
+});
+
+test.describe("touch navigation without a physical keyboard", () => {
+  test.use({ isMobile: true, hasTouch: true, viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+  test("solve layout 13 with the on-screen keys and verify accessible controls", async ({ page }) => {
+    const errors = await openBook(page, "/route.html", "data-route.json");
+    await expectLayout(page, "ПазлСтраница");
+    const back = page.getByRole("button", { name: "Предыдущее задание" });
+    const next = page.getByRole("button", { name: "Следующее задание" });
+    const keyboard = page.getByRole("group", { name: "Экранная клавиатура" });
+    const toggle = page.getByRole("button", { name: "Клавиатура", exact: true });
+    await expect(back).toBeDisabled();
+    await expect(toggle).not.toBeVisible();
+    for (let n = 2; n <= 13; n++) {
+      await next.tap();
+      await expectLayout(page, "ПазлСтр" + n);
+    }
+    await expect(keyboard).toBeVisible();
+    await expect(keyboard.getByRole("button")).toHaveCount(33);
+    await toggle.tap();
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(keyboard).not.toBeVisible();
+    await toggle.tap();
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    for (const [width, height] of [[360, 800], [768, 1024], [844, 390], [390, 844]]) {
+      await page.setViewportSize({ width, height });
+      await expect(keyboard).toBeInViewport({ ratio: 0.999 });
+      const usable = await keyboard.locator("button").evaluateAll(buttons => buttons.every(button => {
+        const r = button.getBoundingClientRect();
+        return r.width >= 24 && r.height >= 24 &&
+          document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === button;
+      }));
+      expect(usable).toBe(true);
+    }
+    for (const key of ["Я", "Г", "О", "В", "Р"]) {
+      await expect(next).not.toHaveClass(/route-ready-next/);
+      await keyboard.getByRole("button", { name: key, exact: true }).tap();
+    }
+    await expect(page.getByRole("status")).toHaveText("Задание выполнено");
+    await expect(next).toHaveClass(/route-ready-next/);
+    await expect(next).toHaveCSS("animation-name", "none");
+    await expect(keyboard).not.toBeVisible();
+    await next.tap();
+    await expectLayout(page, "ПазлСтр14");
+    await expect(page.getByRole("status")).toHaveText("");
+    await back.tap();
+    await expectLayout(page, "ПазлСтр13");
+    await expect(keyboard).toBeVisible();
+    await expect(next).not.toHaveClass(/route-ready-next/);
     expect(errors).toEqual([]);
   });
 });
