@@ -68,7 +68,8 @@ npm run release:check
 python3 -m unittest discover -s tests/tools -v
 ```
 
-The release check verifies inputs without producing an archive. The HTTP suite compares served assets with files on disk. Playwright operates
+The release check verifies inputs without producing an archive. The HTTP suite
+compares served assets with files on disk. Playwright operates
 the real canvas and checks the runtime state after navigation and puzzle moves.
 See [Testing](docs/TESTING.md) for Linux dependencies, a local browser override
 and coverage limits. Report vulnerabilities through [Security](SECURITY.md).
@@ -77,11 +78,13 @@ and coverage limits. Report vulnerabilities through [Security](SECURITY.md).
 
 The [roadmap](ROADMAP.md) prioritizes rights clearance, repeatable browser
 checks and device testing. See the [changelog](CHANGELOG.md) for the history.
-The export identifies itself as 1.1.5. No public release is implied by that number.
+The [web shell candidate](docs/RELEASE.md) is 1.1.6. The original Construct
+export remains at 1.1.5. Neither version has a public release here.
 
 There is no repository-wide open-source license. [LICENSE](LICENSE) records
 the current status. Existing third-party licenses apply to their respective
 components. The owner reserves rights to the educational content. MIT
 remains a proposal for [nine listed code files](docs/RIGHTS-REGISTER.md).
-No open-source grant has been made for the server module. Do not assume permission to redistribute the textbook, runtime,
+No open-source grant has been made for the server module. Do not assume
+permission to redistribute the textbook, runtime,
 images, fonts, recordings or screenshots. See [third-party notices](THIRD_PARTY_NOTICES.md).
