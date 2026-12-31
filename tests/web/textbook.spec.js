@@ -1,5 +1,10 @@
 const { test, expect } = require("@playwright/test");
 
+const pieces = [
+  ["аж", "роз"], ["кемс", "голуб"], ["ког", "фиол"], ["шаптал2", "черн"],
+  ["к1орни3", "зел4"], ["туьрка2", "жел"], ["етта3", "син"], ["Хьамц2", "кра"]
+];
+
 async function openBook(page, path, dataFile) {
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
@@ -62,10 +67,6 @@ test("solve the first word puzzle and navigate the route", async ({ page }) => {
   }
 
   // Only a solved puzzle should show both the runtime sprite and arrow pulse.
-  const pieces = [
-    ["аж", "роз"], ["кемс", "голуб"], ["ког", "фиол"], ["шаптал2", "черн"],
-    ["к1орни3", "зел4"], ["туьрка2", "жел"], ["етта3", "син"], ["Хьамц2", "кра"]
-  ];
   for (const [piece, target] of pieces) {
     await expect(next).not.toHaveClass(/route-ready-next/);
     await test.step(`place ${piece}`, async () => {
@@ -126,6 +127,35 @@ test.describe("touch navigation", () => {
     await expect(canvas).toBeInViewport(inView);
     await expect(next).toBeInViewport(inView);
     await expect(back).toBeInViewport(inView);
+    // Playwright's touchscreen.tap cannot drag. Feed a single touch through
+    // Chromium's input API, using the canvas position after rotation.
+    const input = await page.context().newCDPSession(page);
+    const box = await canvas.boundingBox();
+    for (const [piece, target] of pieces) {
+      await test.step(`drag ${piece} with one finger`, async () => {
+        const [from, to] = await page.evaluate(({ keys, box }) => {
+          const { objects } = window.c3_runtimeInterface._GetLocalRuntime().GetIRuntime();
+          return keys.map(key => {
+            const o = objects[key].getFirstInstance();
+            return { x: box.x + o.x * box.width / 1920, y: box.y + o.y * box.height / 1080 };
+          });
+        }, { keys: [piece, target], box });
+        await expect(next).not.toHaveClass(/route-ready-next/);
+        await input.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [from] });
+        for (const t of [0.25, 0.5, 0.75, 1]) {
+          const x = from.x + t * (to.x - from.x);
+          const y = from.y + t * (to.y - from.y);
+          await input.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y }] });
+        }
+        await input.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+        await expect.poll(() => page.evaluate(key => {
+          const { objects } = window.c3_runtimeInterface._GetLocalRuntime().GetIRuntime();
+          return objects[key].getAllInstances().length;
+        }, piece)).toBe(0);
+      });
+    }
+    await input.detach();
+    await expect(next).toHaveClass(/route-ready-next/);
     await back.tap();
     await expectLayout(page, "ПазлСтраница");
     expect(errors).toEqual([]);

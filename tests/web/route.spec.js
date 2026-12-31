@@ -100,7 +100,7 @@ async function solved(page, sprite) {
 
 async function objectPosition(page, name) {
   return page.evaluate(key => {
-    // A wrong answer in puzzle 11 restarts the layout.
+    // Wrong answers in puzzles 11 and 17 restart the layout.
     const { objects } = window.c3_runtimeInterface._GetLocalRuntime().GetIRuntime();
     const o = objects[key].getFirstInstance();
     return o ? [o.x, o.y] : null;
@@ -113,6 +113,10 @@ async function tryWrongAnswer(page, number) {
     const wrong = await objectPosition(page, "аьтто2");
     await play(page, ["Аьрро", "аьтто2"]);
     await expect.poll(() => objectPosition(page, "Аьрро")).toEqual(wrong);
+  } else if (number === 9) {
+    const wrong = await objectPosition(page, "дечиг2");
+    await play(page, ["акхарой2", "дечиг2"]);
+    await expect.poll(() => objectPosition(page, "акхарой2")).toEqual(wrong);
   } else if (number === 11) {
     // A wrong food item should undo an earlier correct match.
     const start = await objectPosition(page, "морковка");
@@ -121,8 +125,22 @@ async function tryWrongAnswer(page, number) {
     await expect.poll(() => objectPosition(page, "морковка")).toEqual(goal);
     await play(page, ["мясо", "яблоко2"]);
     await expect.poll(() => objectPosition(page, "морковка")).toEqual(start);
+  } else if (number === 12) {
+    // This puzzle allows a drop on an unrelated object without snapping.
+    const [x, y] = await objectPosition(page, "Домик");
+    await play(page, ["Вуд2", "Домик"]);
+    await expect.poll(async () => {
+      const [left, top] = await objectPosition(page, "Вуд2");
+      return Math.hypot(left - x, top - y);
+    }).toBeLessThan(5);
   } else if (number === 13) {
     await page.keyboard.press("KeyZ");
+  } else if (number === 17) {
+    const start = await objectPosition(page, "Бревно");
+    await play(page, ["Бревно", "fireanimation_"]);
+    await expect.poll(() => objectPosition(page, "Бревно")).not.toEqual(start);
+    await play(page, ["Бревно3", "fireanimation_"]);
+    await expect.poll(() => objectPosition(page, "Бревно")).toEqual(start);
   }
 }
 
