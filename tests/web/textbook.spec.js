@@ -20,6 +20,8 @@ async function openBook(page, path, dataFile) {
   const data = page.waitForResponse(`**/${dataFile}`);
   const document = await page.goto(path);
   expect(document.status()).toBe(200);
+  await expect(page.locator("html")).toHaveAttribute("lang", path === "/" ? "ce" : "ru");
+  await expect(page.locator('meta[name="viewport"]')).not.toHaveAttribute("content", /maximum-scale|user-scalable=no/);
   expect((await data).status()).toBe(200);
   await expect(page.locator("canvas")).toBeVisible();
   return errors;

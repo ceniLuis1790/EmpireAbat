@@ -5,3 +5,6 @@ abat-web/*.sha256 text eol=lf
 abat-web/*.css text eol=lf
 abat-web/**/*.js text eol=lf
 abat-web/server.js text eol=lf
+# The standalone Core candidate pins both sources and its permission notice.
+tests/server/core.test.js text eol=lf
+LICENSES/MIT.txt text eol=lf
