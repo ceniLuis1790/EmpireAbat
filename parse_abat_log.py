@@ -1,20 +1,35 @@
+# SPDX-FileCopyrightText: 2026 ceniLuis1790
+# SPDX-License-Identifier: MIT
+
+"""Extract observed ABAT paths from a local combined access log, without queries."""
+
+import argparse
+from collections import deque
 from pathlib import Path
+import re
 
-log_path = Path("/var/log/nginx/access.log")
-out_path = Path("/tmp/abat_used_files.txt")
+PREFIX = "/static/abat/"
 
-lines = log_path.read_text(errors="ignore").splitlines()[-2000:]
-used = sorted(
-    {
-        parts[6]
-        for line in lines
-        if "/static/abat/" in line and " 200 " in line
-        for parts in [line.split()]
-        if len(parts) > 6
-    }
-)
 
-out_path.write_text("\n".join(used) + ("\n" if used else ""))
-print(len(used))
-for path in used[:300]:
-    print(path)
+def observed(lines):
+    paths = set()
+    for line in lines:
+        match = re.search(r'"(?:GET|HEAD) (/static/abat/[^ ]+) HTTP/[\d.]+" 200 ', line)
+        if match:
+            path = match[1].split("?", 1)[0].split("#", 1)[0]
+            if path != PREFIX:
+                paths.add(path)
+    return sorted(paths)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("log", type=Path)
+    parser.add_argument("output", type=Path, help="New, private path list")
+    args = parser.parse_args()
+    with args.log.open(errors="replace") as log:
+        used = observed(deque(log, maxlen=2000))
+    with args.output.open("x", encoding="utf-8") as output:
+        output.chmod(0o600)
+        output.writelines(path + "\n" for path in used)
+    print(f"observed={len(used)}")

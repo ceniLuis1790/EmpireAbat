@@ -1,6 +1,6 @@
 {
   "name": "abat-web",
-  "version": "1.1.5",
+  "version": "1.1.6",
   "private": true,
   "description": "Web version of the Abat interactive textbook extracted from the NW.js build.",
   "type": "commonjs",

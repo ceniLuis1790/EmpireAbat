@@ -1,33 +1,51 @@
+# SPDX-FileCopyrightText: 2026 ceniLuis1790
+# SPDX-License-Identifier: MIT
+
+"""Compare a static staging copy with observed paths. Default to a dry run."""
+
+import argparse
+import json
 from pathlib import Path
 from urllib.parse import unquote
 
-base = Path("/var/www/elpash/app/static/abat")
-used_list = Path("/tmp/abat_used_files.txt")
+from parse_abat_log import PREFIX
 
-raw = [line.strip() for line in used_list.read_text(errors="ignore").splitlines() if line.strip()]
-keep = set()
 
-for url_path in raw:
-    # /static/abat/... -> relative path under base
-    if not url_path.startswith("/static/abat/"):
-        continue
-    rel = unquote(url_path[len("/static/abat/"):])
-    keep.add(rel)
+def candidates(base, lines):
+    keep = set()
+    for line in lines:
+        if not line.startswith(PREFIX):
+            raise ValueError("Expected ABAT paths only")
+        name = unquote(line[len(PREFIX):], errors="strict")
+        if any(part in ("", ".", "..") for part in name.split("/")) or "\\" in name:
+            raise ValueError("Invalid relative path")
+        keep.add(name)
+    if base.is_symlink() or base.resolve().parent == base.resolve():
+        raise ValueError("Select a real staging directory")
+    files = set()
+    for item in base.rglob("*"):
+        if item.is_symlink():
+            raise ValueError("Unexpected symlink in staging directory")
+        if item.is_file():
+            files.add(item.relative_to(base).as_posix())
+    if not files.intersection(keep):
+        raise ValueError("No matching paths. Check the directory and observed list")
+    return sorted(files - keep)
 
-removed = []
-total_files = 0
 
-for fp in base.rglob("*"):
-    if not fp.is_file():
-        continue
-    total_files += 1
-    rel = fp.relative_to(base).as_posix()
-    if rel not in keep:
-        removed.append(rel)
-        fp.unlink()
-
-print(f"total_files_before_scan={total_files}")
-print(f"keep_count={len(keep)}")
-print(f"removed_count={len(removed)}")
-for item in removed[:200]:
-    print(item)
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("base", type=Path, help="Disposable staging directory")
+    parser.add_argument("observed", type=Path, help="Path list from parse_abat_log.py")
+    parser.add_argument("--apply", type=Path, help="Remove only names in a reviewed JSON array")
+    args = parser.parse_args()
+    names = candidates(args.base, args.observed.read_text(encoding="utf-8").splitlines())
+    if args.apply is None:
+        print(json.dumps(names, indent=2))
+    else:
+        approved = json.loads(args.apply.read_text(encoding="utf-8"))
+        if not isinstance(approved, list) or not all(isinstance(s, str) and s in names for s in approved):
+            parser.error("Approved list must contain only current candidates")
+        for name in sorted(set(approved)):
+            (args.base / name).unlink()
+        print(f"removed={len(set(approved))}")

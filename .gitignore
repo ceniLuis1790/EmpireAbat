@@ -30,3 +30,33 @@ secrets.*
 credentials.*
 *secret*
 *token*
+
+# Local development, browser checks and build output
+node_modules/
+playwright-report/
+test-results/
+blob-report/
+coverage/
+__pycache__/
+.venv/
+.gradle/
+local.properties
+*.apk
+*.aab
+*.apks
+*.tar.gz
+*.zip
+.DS_Store
+/abat_used_files.txt
+/tmp_game_index*.html
+/screen-*-debug.png
+
+# Private Construct authoring projects and supporting rights documents
+*.c3p
+*.c3proj
+/construct-private/
+/rights-private/
+*.c3p.*
+*.c3proj.*
+*.zip.[0-9][0-9][0-9]
+Abat-private*.json*
