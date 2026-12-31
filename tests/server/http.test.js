@@ -87,3 +87,17 @@ test("does not follow a linked file or directory", async t => {
   t.after(() => isolated.close());
   for (const url of ["/", "/scripts/main.js"]) assert.equal((await request(url, "GET", isolated)).status, 404);
 });
+
+test("CSP permits only local scripts and the exact route adapter", async () => {
+  const { createHash } = require("node:crypto");
+  const { body, headers } = await request("/route.html");
+  const [script] = [...body.toString().matchAll(/<script>([\s\S]*?)<\/script>/g)];
+  const hash = createHash("sha256").update(script[1].replaceAll("\r\n", "\n")).digest("base64");
+  const policy = headers["content-security-policy"].split("; ");
+  assert.deepEqual(policy.filter(d => d.startsWith("script-src")), [`script-src 'self' 'sha256-${hash}'`]);
+  assert.ok(policy.includes("default-src 'self'"));
+  assert.ok(policy.includes("form-action 'none'"));
+  for (const url of ["/resources.sha256", "/core/server.js", "/scripts/unlisted.js"]) {
+    assert.equal((await request(url)).status, 404);
+  }
+});

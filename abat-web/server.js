@@ -1,6 +1,6 @@
-const http = require("node:http");
-const fs = require("node:fs/promises");
+const fs = require("node:fs");
 const path = require("node:path");
+const { createStaticServer } = require("./core/server");
 
 const publicFiles = new Map([
   ["index.html", "text/html; charset=utf-8"],
@@ -26,50 +26,26 @@ function contentType(name) {
   return !parts[1].startsWith(".") && path.extname(parts[1]) === extension ? type : null;
 }
 
+// Pin the shipped names. A new file in scripts/ or media/ must first be reviewed.
+const inventory = fs.readFileSync(path.join(__dirname, "resources.sha256"), "utf8");
+const files = new Map(inventory.trimEnd().split(/\r?\n/).map(line => {
+  const name = line.slice(66);
+  const type = contentType(name);
+  if (!type) throw new Error("Unknown asset type: " + name);
+  return [name, type];
+}));
+
 function createServer(root = __dirname) {
-  return http.createServer(async (req, res) => {
-    res.setHeader("Cross-Origin-Opener-Policy", "same-origin");
-    res.setHeader("Cross-Origin-Embedder-Policy", "require-corp");
-    res.setHeader("Cross-Origin-Resource-Policy", "same-origin");
-    res.setHeader("X-Content-Type-Options", "nosniff");
-    res.setHeader("Referrer-Policy", "no-referrer");
-    res.setHeader("Content-Security-Policy", "base-uri 'none'; object-src 'none'; connect-src 'self' blob: data:; form-action 'none'");
-    res.setHeader("Cache-Control", "no-store");
-
-    function error(status) {
-      res.writeHead(status, { "Content-Type": "text/plain; charset=utf-8" });
-      res.end(http.STATUS_CODES[status]);
-    }
-
-    if (!["GET", "HEAD"].includes(req.method)) {
-      res.setHeader("Allow", "GET, HEAD");
-      return error(405);
-    }
-
-    let pathname;
-    try {
-      pathname = decodeURIComponent(req.url.split("?", 1)[0]);
-    } catch {
-      return error(400);
-    }
-    if (!pathname.startsWith("/") || /[\\:\x00-\x1f]/.test(pathname)) return error(400);
-    const name = pathname === "/" ? "index.html" : pathname.slice(1);
-    let type = contentType(name);
-    if (!type) return error(404);
-
-    try {
-      const file = path.join(root, name);
-      // The export needs no links, including links in intermediate directories.
-      if (await fs.realpath(file) !== file) return error(404);
-      const data = await fs.readFile(file);
-      // Some legacy filenames don't describe their actual container.
-      if (type === "audio/webm" && data.toString("ascii", 0, 3) === "ID3") type = "audio/mpeg";
-      if (type === "image/png" && data[0] === 0xff && data[1] === 0xd8) type = "image/jpeg";
-      res.writeHead(200, { "Content-Type": type, "Content-Length": data.length });
-      res.end(req.method === "HEAD" ? undefined : data);
-    } catch {
-      error(404);
-    }
+  return createStaticServer({
+    root, files,
+    // Preserve legacy URLs while serving the actual audio and image formats.
+    resolveType(type, data) {
+      if (type === "audio/webm" && data.toString("ascii", 0, 3) === "ID3") return "audio/mpeg";
+      if (type === "image/png" && data[0] === 0xff && data[1] === 0xd8) return "image/jpeg";
+      return type;
+    },
+    // Only the route adapter has an inline script. See tests/server/http.test.js.
+    scriptHashes: ["sha256-ZdzBFa7qcSMgeeSBEsPHcrPlFbSZ+rVSfLNXeYm67/s="]
   });
 }
 
