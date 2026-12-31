@@ -131,17 +131,34 @@
 	<script>
 		const originalFetch = window.fetch.bind(window);
 
+		// The route export accidentally omits a matching pair from layout 12.
+		// Reuse the textbook layout only when this is the sole difference.
+		async function loadRoute(init) {
+			const response = await originalFetch("data-route.json", init);
+			if (!response.ok) return response;
+			const route = await response.clone().json();
+			const layouts = route.project[5];
+			const index = layouts.findIndex(layout => layout[0] === "ПазлСтр12");
+			if (index < 0) return response;
+			const source = await originalFetch("data.json", init);
+			if (!source.ok) return response;
+			const book = await source.json();
+			const original = book.project[5].find(layout => layout[0] === "ПазлСтр12");
+			if (!original) return response;
+			const comparison = structuredClone(original);
+			const layer = comparison[9][0];
+			const pair = new Set(["Домик", "Домик2"]);
+			layer[14] = layer[14].filter(instance => !pair.has(book.project[3][instance[1]][0]));
+			if (JSON.stringify(comparison) !== JSON.stringify(layouts[index])) return response;
+			layouts[index] = original;
+			return new Response(JSON.stringify(route), { headers: { "Content-Type": "application/json" } });
+		}
+
 		window.fetch = (input, init) => {
-			const url = typeof input === "string" ? input : input && input.url;
-
-			if (url && /(^|\/)data\.json($|[?#])/.test(url)) {
-				const nextUrl = typeof input === "string"
-					? input.replace(/data\.json(?=($|[?#]))/, "data-route.json")
-					: new Request(input.url.replace(/data\.json(?=($|[?#]))/, "data-route.json"), input);
-
-				return originalFetch(nextUrl, init);
+			const url = new URL(input instanceof Request ? input.url : input, location.href);
+			if (url.origin === location.origin && url.pathname === new URL("data.json", location.href).pathname) {
+				return loadRoute(init);
 			}
-
 			return originalFetch(input, init);
 		};
 
