@@ -7,14 +7,26 @@ const alphabet = "Элпаш";
 
 // Observe the active layout. All navigation must come from browser input.
 async function layout(page, name) {
-  await page.waitForFunction(expected => {
-    try {
-      const runtime = window.c3_runtimeInterface?._GetLocalRuntime()?.GetIRuntime();
-      return runtime?.layout.name === expected && runtime.tickCount > 2;
-    } catch {
-      return false; // Construct can briefly have no layout while switching.
-    }
-  }, name, { timeout: name === home ? 90_000 : 20_000 });
+  // Construct's tickCount is global. A new layout can already have its
+  // name while its first frame and input handlers are still loading.
+  let enteredAt;
+  await expect.poll(async () => {
+    const tick = await page.evaluate(expected => {
+      try {
+        const runtime = window.c3_runtimeInterface?._GetLocalRuntime()?.GetIRuntime();
+        return runtime?.layout.name === expected ? runtime.tickCount : null;
+      } catch {
+        return null;
+      }
+    }, name);
+    if (tick === null) enteredAt = undefined;
+    else if (enteredAt === undefined) enteredAt = tick;
+    return tick !== null && tick > enteredAt;
+  }, {
+    message: `Wait for a live frame of ${name}`,
+    intervals: [25, 50, 100, 250],
+    timeout: name === home ? 90_000 : 20_000
+  }).toBe(true);
 }
 
 async function open(page) {
@@ -43,7 +55,7 @@ async function point(page, x, y) {
 const lastClick = new WeakMap();
 
 async function click(page, x, y, target, twice = false) {
-  await test.step(`open ${target}`, async () => {
+  await test.step(`open ${target} at ${x}, ${y}`, async () => {
     const [left, top] = await point(page, x, y);
     // Construct groups taps within 25 CSS pixels and 666 ms across layouts.
     // Two successive Back buttons often occupy the very same position.
