@@ -63,6 +63,12 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Reject private authoring projects and audit bundles
+        run: |
+          if git ls-files -z | grep -ziE '(^|/)(construct-private/|rights-private/|Abat-private[^/]*\.json)|\.c3(p|proj)(\.|$)|\.zip\.[0-9]{3}$' > /dev/null; then
+            echo "Private project files detected. Withhold distribution and review the affected history."
+            exit 1
+          fi
       - name: Check Git history with Gitleaks
         working-directory: ${{ runner.temp }}
         run: |
