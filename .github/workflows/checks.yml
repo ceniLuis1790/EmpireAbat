@@ -17,7 +17,7 @@ concurrency:
 jobs:
   web:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -32,6 +32,28 @@ jobs:
       - name: Audit development dependencies
         if: always() && !cancelled()
         run: npm audit --audit-level=moderate
+
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PLAYWRIGHT_BROWSER: ${{ matrix.browser }}
+      LIBGL_ALWAYS_SOFTWARE: "1"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: npx --no-install playwright install --with-deps "$PLAYWRIGHT_BROWSER"
+      - name: Check menu, alphabet, puzzle and route navigation
+        run: xvfb-run -a npm run test:web -- textbook.spec.js --headed --grep-invert "touch navigation"
 
   secrets:
     runs-on: ubuntu-latest

@@ -1,7 +1,8 @@
 const { defineConfig } = require("@playwright/test");
 
 const host = "127.0.0.1";
-const port = "4460";
+const port = process.env.ABAT_TEST_PORT || "4460";
+const browserName = process.env.PLAYWRIGHT_BROWSER || "chromium";
 const baseURL = `http://${host}:${port}`;
 
 module.exports = defineConfig({
@@ -13,11 +14,11 @@ module.exports = defineConfig({
   expect: { timeout: 15_000 },
   use: {
     baseURL,
-    browserName: "chromium",
+    browserName,
     actionTimeout: 15_000,
     viewport: { width: 960, height: 540 },
     launchOptions: {
-      executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH
+      executablePath: browserName === "chromium" ? process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH : undefined
     }
   },
   webServer: {
