@@ -154,9 +154,6 @@
 			const clickSoundUrl = "media/\u0449\u0435\u043b\u0447\u043e\u043a.webm";
 			let lastVictorySignalAt = 0;
 			let victoryWatchUntil = 0;
-			let dragStartPoint = null;
-			let routeDropCount = 0;
-			let routeFallbackComplete = false;
 
 			const taskRoute = new Map([
 				["ПазлСтраница", "ПазлСтр2"],
@@ -203,49 +200,6 @@
 
 			const armVictoryWatch = () => {
 				victoryWatchUntil = Date.now() + 9000;
-			};
-
-			const getPointerPoint = (event) => {
-				const point = event.changedTouches?.[0] || event.touches?.[0] || event;
-				return {
-					x: point.clientX || 0,
-					y: point.clientY || 0
-				};
-			};
-
-			const resetFallbackProgress = () => {
-				dragStartPoint = null;
-				routeDropCount = 0;
-				routeFallbackComplete = false;
-			};
-
-			const noteDragStart = (event) => {
-				armVictoryWatch();
-				dragStartPoint = getPointerPoint(event);
-			};
-
-			const noteDragEnd = (event) => {
-				armVictoryWatch();
-				if (!dragStartPoint || routeFallbackComplete) return;
-
-				const endPoint = getPointerPoint(event);
-				const distance = Math.hypot(endPoint.x - dragStartPoint.x, endPoint.y - dragStartPoint.y);
-				dragStartPoint = null;
-				if (distance < 35) return;
-				if (
-					endPoint.x < window.innerWidth * 0.08 ||
-					endPoint.x > window.innerWidth * 0.92 ||
-					endPoint.y < window.innerHeight * 0.14 ||
-					endPoint.y > window.innerHeight * 0.86
-				) {
-					return;
-				}
-
-				routeDropCount += 1;
-				if (routeDropCount >= 3) {
-					routeFallbackComplete = true;
-					window.setTimeout(() => showRouteReady(), 180);
-				}
 			};
 
 			const isVictoryUrl = (url) => {
@@ -378,7 +332,6 @@
 				if (!runtime || !targetLayoutName) return;
 
 				runtime.goToLayout(targetLayoutName);
-				resetFallbackProgress();
 				backArrow.classList.remove("is-visible");
 				forwardArrow.classList.remove("is-visible");
 				window.setTimeout(refreshArrows, 450);
@@ -386,10 +339,10 @@
 
 			backArrow.addEventListener("click", (event) => goToRouteTarget(event, previousTaskRoute));
 			forwardArrow.addEventListener("click", (event) => goToRouteTarget(event, taskRoute));
-			document.addEventListener("pointerdown", noteDragStart, true);
-			document.addEventListener("pointerup", noteDragEnd, true);
-			document.addEventListener("touchstart", noteDragStart, true);
-			document.addEventListener("touchend", noteDragEnd, true);
+			document.addEventListener("pointerdown", armVictoryWatch, true);
+			document.addEventListener("pointerup", armVictoryWatch, true);
+			document.addEventListener("touchstart", armVictoryWatch, true);
+			document.addEventListener("touchend", armVictoryWatch, true);
 			document.addEventListener("keydown", armVictoryWatch, true);
 
 			window.setInterval(refreshArrows, 300);
