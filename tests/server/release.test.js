@@ -7,6 +7,8 @@ const path = require("node:path");
 test("review inventory covers only web runtime inputs and is reproducible", async () => {
   const { inspect } = await import("../../tools/release.mjs");
   const first = await inspect();
+  // This includes the wrapper and server, in addition to the public inventory.
+  assert.equal(first.sha256, "bc2e4e67aa60d7c1c0962b619858298ccade0b23004cbf68fca634d59bf7342a");
   assert.equal(first.reviewed, 288);
   assert.equal(first.version, "1.1.6");
   assert.doesNotMatch(first.manifest, /node_modules|\.env|\.apk|\.log|README/);
