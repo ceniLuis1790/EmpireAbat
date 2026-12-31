@@ -8,6 +8,7 @@ const baseURL = `http://${host}:${port}`;
 module.exports = defineConfig({
   testDir: "./tests/web",
   forbidOnly: !!process.env.CI,
+  reporter: process.env.GITHUB_ACTIONS ? [["list"], ["github"]] : "list",
   // Both entry points load the full Construct export, including on software WebGL.
   workers: 1,
   timeout: 180_000,
