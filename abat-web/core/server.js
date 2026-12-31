@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 ceniLuis1790
+// SPDX-License-Identifier: MIT
+
 const http = require("node:http");
 const fs = require("node:fs/promises");
 const path = require("node:path");

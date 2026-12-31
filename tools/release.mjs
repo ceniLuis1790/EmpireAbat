@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 ceniLuis1790
+// SPDX-License-Identifier: MIT
+
 import { createHash } from "node:crypto";
 import { readFile, realpath, stat } from "node:fs/promises";
 import path from "node:path";

@@ -72,7 +72,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-## Test tooling and proposed licensing
+## Test tooling and project licensing
 
 The root [lockfile](package-lock.json) records the development dependencies.
 `@playwright/test`, `playwright` and `playwright-core` declare Apache-2.0.
@@ -85,9 +85,18 @@ uses and attribution obligations. Keep private contracts and personal details
 out of the repository. Review current public availability with the rights
 holders and withhold further distribution of unresolved material.
 
-**MIT proposal on hold.** The nine proposed paths are listed individually
-in the rights register. The owner has deferred licensing. No project code
-receives a license from this proposal.
+**Nine licensed files.** The original upload inventory above describes
+the historical state. In the preparation branch the [explicit file list](LICENSE)
+now covers two server files, release tooling, two maintenance utilities and
+four test files. The [MIT notice](LICENSES/MIT.txt) for those files is
+independent of third-party MIT notices. No part of the Construct export,
+including the adapter page, JSON, object references or media, is included.
+The [rights register](docs/RIGHTS-REGISTER.md) documents the review.
+
+Лицензия MIT проекта охватывает только девять программных файлов.
+Условия лицензий сторонних библиотек сохраняются отдельно. Права на
+экспорт Construct, дополнения, шрифты, графику и записи требуют
+отдельной проверки. Лицензия сервера не меняет условия его содержимого.
 
 ## Separate Android prototype
 

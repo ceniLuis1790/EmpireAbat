@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 ceniLuis1790
+// SPDX-License-Identifier: MIT
+
 const fs = require("node:fs");
 const path = require("node:path");
 const { createStaticServer } = require("./core/server");

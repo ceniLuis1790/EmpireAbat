@@ -14,7 +14,7 @@ created. The owner retains the original Construct project privately.
 See the [bilingual declaration](AUTHORSHIP.md) and [authors](AUTHORS.md).
 
 **Status** · Web development snapshot · Android [screen prototype](docs/ANDROID.md)
-· [Distribution on hold](LICENSE)
+· [Core under MIT](docs/CORE.md) · [Textbook distribution on hold](LICENSE)
 
 [Русская документация](docs/INSTALLATION.md) · [Architecture](docs/ARCHITECTURE.md)
 · [Test guide](docs/TESTING.md) · [Contributing](CONTRIBUTING.md)
@@ -81,10 +81,20 @@ checks and device testing. See the [changelog](CHANGELOG.md) for the history.
 The [web shell candidate](docs/RELEASE.md) is 1.1.6. The original Construct
 export remains at 1.1.5. Neither version has a public release here.
 
-There is no repository-wide open-source license. [LICENSE](LICENSE) records
-the current status. Existing third-party licenses apply to their respective
-components. The owner reserves rights to the educational content. MIT
-remains a proposal for [nine listed code files](docs/RIGHTS-REGISTER.md).
-No open-source grant has been made for the server module. Do not assume
-permission to redistribute the textbook, runtime,
-images, fonts, recordings or screenshots. See [third-party notices](THIRD_PARTY_NOTICES.md).
+[Nine named software files](LICENSE) carry the [MIT License](LICENSES/MIT.txt)
+with Copyright (c) 2026 ceniLuis1790. They include the standalone local
+server, its ABAT wrapper, release checker, maintenance scripts and their
+server and utility tests. Only the standalone server and its independent
+test/demo are needed for [EmpireAbat Core](docs/CORE.md). You can run
+the sample without the textbook, Construct or npm dependencies.
+
+The MIT grant excludes all other paths. The owner reserves rights to their
+own textbook, Chechen texts, exercises, illustrations, recordings, private
+Construct project and other teaching materials. No public license is granted
+for those works. Existing [third-party notices](THIRD_PARTY_NOTICES.md)
+remain in effect. Check the [rights register](docs/RIGHTS-REGISTER.md) before
+sharing a copy, export, screenshot or build.
+
+**По-русски.** MIT действует только для [девяти программных файлов](LICENSE).
+Автор сохранил права на собственные материалы «Абат» и проект Construct.
+Публикация учебника и исходников не разрешена этой лицензией.

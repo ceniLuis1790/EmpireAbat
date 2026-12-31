@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 ceniLuis1790
+# SPDX-License-Identifier: MIT
+
 """Compare a static staging copy with observed paths. Default to a dry run."""
 
 import argparse

@@ -1,22 +1,42 @@
-EmpireAbat — licensing status / Статус лицензирования
+EmpireAbat — mixed licensing / Раздельное лицензирование
 
-ceniLuis1790 reserves the rights to their original software and ABAT
-teaching materials. No project-wide license or public license to the
-owner's educational content is granted here. The proposed MIT scope in
-docs/RIGHTS-REGISTER.md is unapproved. No file is newly licensed under
-MIT by this notice.
+Only the nine individual files below are offered by the project under the
+MIT License. Copyright (c) 2026 ceniLuis1790. The complete permission
+notice and disclaimer are in LICENSES/MIT.txt. Keep that notice with all
+copies or substantial portions of the licensed software.
 
-Third-party rights and existing licenses remain in effect for the
-components they cover. Applicable law and platform terms are unaffected.
-Obtain permission from the relevant rights holders for uses requiring it.
+Только девять перечисленных файлов проекта предоставляются по лицензии
+MIT. Правообладатель — ceniLuis1790, 2026. Сохраняйте уведомление об
+авторских правах и текст LICENSES/MIT.txt в копиях и существенных частях
+лицензированного программного обеспечения.
 
-Автор ceniLuis1790 сохраняет права на собственный код и учебные материалы
-«Абат». Общая лицензия проекта и публичная лицензия на авторские учебные
-материалы не выдавались. Перечень файлов для MIT не утверждён. Этот документ
-не лицензирует файлы проекта по MIT.
+abat-web/core/server.js
+abat-web/server.js
+tests/server/core.test.js
+tests/server/http.test.js
+tools/release.mjs
+tests/server/release.test.js
+parse_abat_log.py
+prune_abat_static.py
+tests/tools/test_maintenance.py
 
-Действующие лицензии сторонних компонентов, применимое право и условия
-платформы сохраняют силу. Для использования, требующего разрешения,
-обратитесь к соответствующим правообладателям.
+No directory or repository-wide grant is made. Referencing, testing,
+serving or loading a file does not license it. The owner reserves all
+rights to their own ABAT textbook, Chechen texts, exercises, illustrations,
+recordings, original Construct project and other educational materials.
+No public permission to copy, adapt or redistribute them is granted here.
+No Creative Commons license is applied. Third-party components remain
+subject to their respective terms. Applicable law and platform terms are
+unaffected. Other files are outside this MIT grant.
 
-See AUTHORSHIP.md, docs/RIGHTS-REGISTER.md and THIRD_PARTY_NOTICES.md.
+MIT не распространяется на каталоги целиком или весь репозиторий.
+Упоминание, тестирование, выдача сервером или загрузка другого файла
+не меняют его условий использования. Автор сохраняет все принадлежащие
+ему права на учебник «Абат», чеченские тексты, упражнения, иллюстрации,
+аудиозаписи, исходный проект Construct и другие учебные материалы.
+Общего разрешения копировать, перерабатывать и распространять их нет.
+Лицензия Creative Commons не предоставляется. Для сторонних компонентов
+сохраняются их собственные условия. Применимое право и условия платформы
+остаются в силе. Остальные файлы исключены из этой лицензии MIT.
+
+See / См. AUTHORSHIP.md, docs/RIGHTS-REGISTER.md, THIRD_PARTY_NOTICES.md.

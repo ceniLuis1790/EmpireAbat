@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 ceniLuis1790
+# SPDX-License-Identifier: MIT
+
 import json
 from pathlib import Path
 import subprocess

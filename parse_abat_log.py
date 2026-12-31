@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 ceniLuis1790
+# SPDX-License-Identifier: MIT
+
 """Extract observed ABAT paths from a local combined access log, without queries."""
 
 import argparse
