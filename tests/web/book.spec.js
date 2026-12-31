@@ -40,10 +40,20 @@ async function point(page, x, y) {
   return [box.x + x * box.width / 1920, box.y + y * box.height / 1080];
 }
 
+const lastClick = new WeakMap();
+
 async function click(page, x, y, target, twice = false) {
   await test.step(`open ${target}`, async () => {
     const [left, top] = await point(page, x, y);
+    // Construct groups taps within 25 CSS pixels and 666 ms across layouts.
+    // Two successive Back buttons often occupy the very same position.
+    // Space those gestures apart without splitting actual double taps.
+    const previous = lastClick.get(page);
+    if (previous && Math.hypot(previous.left - left, previous.top - top) < 25) {
+      await page.waitForTimeout(700);
+    }
     await page.mouse.click(left, top, { clickCount: twice ? 2 : 1 });
+    lastClick.set(page, { left, top });
     await layout(page, target);
   });
 }
