@@ -235,3 +235,67 @@ test("play the victory sound after completing the first puzzle", async ({ page }
   }, Array.from(await clip.body()));
   expect(matched).toBe(true);
 });
+
+test("return from the book puzzle, repeat it and reach every task from the menu", async ({ page }) => {
+  const errors = [];
+  page.on("pageerror", e => errors.push(e.message));
+  const menu = page.getByRole("button", { name: "Меню заданий" });
+  const button = name => page.getByRole("button", { name, exact: true });
+  const status = page.getByRole("status");
+  await page.goto("/");
+  await layout(page, "Главное меню");
+  await expect(menu).toBeHidden();
+  await page.mouse.click(704, 400);
+  await layout(page, "ПазлСтраница");
+  await page.mouse.click(208, 217);
+  await layout(page, "ПазлСтр12");
+  const [, badge, moves] = exercises.find(([number]) => number === 12);
+  for (const move of moves) await play(page, move);
+  await expect(status).toHaveText("Задание выполнено");
+  await menu.click();
+  await button("Повторить задание").click();
+  await expect.poll(() => solved(page, badge)).toBe(false);
+  await expect(status).toHaveText("");
+  await expect(page.locator(".route-forward-arrow")).not.toHaveClass(/route-ready-next/);
+  await menu.click();
+  await button("К списку заданий").click();
+  await layout(page, "ПазлСтраница");
+  for (const number of [2, 6, 13]) {
+    await menu.click();
+    const choose = page.getByRole("combobox", { name: "Выбрать задание" });
+    await expect(choose.locator("option")).toHaveCount(20);
+    await choose.selectOption("ПазлСтр" + number);
+    await layout(page, "ПазлСтр" + number);
+  }
+  await expect(button("Клавиатура")).toBeVisible();
+  await menu.click();
+  await button("Главное меню").click();
+  await layout(page, "Главное меню");
+  await expect(menu).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+test("native replay clears the result on layouts 7 and 10 without leaving the exercise", async ({ page }) => {
+  await page.goto("/route.html");
+  await layout(page, "ПазлСтраница");
+  const menu = page.getByRole("button", { name: "Меню заданий" });
+  const status = page.getByRole("status");
+  for (const [number, x, y] of [[7, 63, 150], [10, 69, 146]]) {
+    await menu.click();
+    await page.getByRole("combobox").selectOption("ПазлСтр" + number);
+    await layout(page, "ПазлСтр" + number);
+    const [, badge, moves] = exercises.find(([n]) => n === number);
+    for (const move of moves) await play(page, move);
+    await expect(status).toHaveText("Задание выполнено");
+    await page.mouse.click(x, y);
+    await expect.poll(() => solved(page, badge)).toBe(false);
+    await layout(page, "ПазлСтр" + number);
+    await expect(status).toHaveText("");
+    await expect(page.locator(".route-forward-arrow")).not.toHaveClass(/route-ready-next/);
+  }
+  await menu.click();
+  await page.getByRole("button", { name: "Главное меню" }).click();
+  await page.waitForURL("/");
+  await layout(page, "Главное меню");
+  await expect(menu).toBeHidden();
+});

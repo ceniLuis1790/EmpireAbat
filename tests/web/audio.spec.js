@@ -13,31 +13,55 @@ const letters = [
 const animals = ["кошка", "собака", "волк", "лошадь"];
 const expectedClips = [...letters, ...animals, "щелчок", "победа"].sort();
 
-test("account for all audio references and unused files in both exports", () => {
-  const root = path.join(__dirname, "../../abat-web");
-  const files = fs.readdirSync(path.join(root, "media")).map(file => path.basename(file, ".webm"));
-  expect(files.filter(name => !expectedClips.includes(name)).sort()).toEqual(["звук выигрыша", "проигрыш"]);
-  for (const filename of ["data.json", "data-route.json"]) {
-    const { project } = JSON.parse(fs.readFileSync(path.join(root, filename), "utf8"));
-    // The exported audio bank declares the victory ID twice. Preloading a
-    // file doesn't imply that the lesson actually has a playback gesture.
-    expect(project[7].map(entry => entry[0]).sort()).toEqual([...expectedClips, "победа", "проигрыш"].sort());
-    const audio = project[3].findIndex(object => object[0] === "Аудио");
-    const referenced = new Set();
-    function visit(events) {
-      for (const event of events) {
-        if (event[0] === 0) {
-          for (const action of event[7]) {
-            if (action[0] !== audio) continue;
-            expect(action[1]).toBe(24); // Audio.Acts.Play in scripts/objRefTable.js
-            referenced.add(action[6][0][1][0]);
-          }
+function playbackReferences(project) {
+  const audio = project[3].findIndex(object => object[0] === "Аудио");
+  const references = [];
+  function visit(events) {
+    for (const event of events) {
+      if (event[0] === 0) {
+        for (const action of event[7]) {
+          if (action[0] !== audio) continue;
+          expect(action[1]).toBe(24); // Audio.Acts.Play in scripts/objRefTable.js
+          references.push([action[3], action[6][0][1][0]]);
         }
-        if (Array.isArray(event[8])) visit(event[8]);
       }
+      if (Array.isArray(event[8])) visit(event[8]);
     }
-    for (const [, events] of project[6]) visit(events);
-    expect([...referenced].sort(), filename).toEqual(expectedClips);
+  }
+  for (const [, events] of project[6]) visit(events);
+  return references;
+}
+
+test("match every adapted audio action and bank entry to the desktop export", async ({ page }) => {
+  const root = path.join(__dirname, "../../abat-web");
+  const desktop = JSON.parse(fs.readFileSync(path.join(root, "../abat-nw-extracted/data.json"))).project;
+  const expected = playbackReferences(desktop);
+  expect(expected).toHaveLength(443);
+  const files = fs.readdirSync(path.join(root, "media")).map(file => path.basename(file, ".webm"));
+  expect(files.sort()).toEqual([...expectedClips, "звук выигрыша", "проигрыш"].sort());
+  expect(expected.filter(([, name]) => name === "звук выигрыша")).toHaveLength(33);
+  expect(expected.filter(([, name]) => name === "победа")).toHaveLength(20);
+  expect([...new Set(expected.map(([, id]) => id))].sort()).toEqual([...expectedClips, "звук выигрыша"].sort());
+
+  await page.goto("/");
+  await layout(page, "Главное меню");
+  for (const filename of ["data.json", "data-route.json"]) {
+    const { project } = JSON.parse(fs.readFileSync(path.join(root, filename)));
+    const raw = playbackReferences(project);
+    expect(raw.filter(([, id]) => id === "победа")).toHaveLength(53);
+    // Direct requests after startup must still see the unmodified exports.
+    const result = await page.evaluate(async file => {
+      const { restoreGameAudio } = await import("/scripts/project-data.js");
+      const { project } = await (await fetch(file)).json();
+      const changed = restoreGameAudio(project);
+      const repeated = restoreGameAudio(project);
+      return { changed, repeated, sheets: project[6], bank: project[7] };
+    }, filename);
+    expect(result.changed).toBe(true);
+    expect(result.repeated).toBe(false);
+    expect(result.bank).toEqual(desktop[7]);
+    project[6] = result.sheets;
+    expect(playbackReferences(project)).toEqual(expected);
   }
 });
 
@@ -131,7 +155,7 @@ test("play all 49 letters, four animal sounds, a menu click and a game victory",
     await page.mouse.move(...point(576 + 256 * column, 448), { steps: 4 });
     await page.mouse.up();
   }
-  await expectPlayback(page, "победа");
+  await expectPlayback(page, "звук выигрыша");
   await navigate(115, 83, "ЦI");
   await navigate(120, 498, "Элпаш");
 

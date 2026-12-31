@@ -11,8 +11,8 @@ test("review inventory covers only web runtime inputs and is reproducible", asyn
   const { inspect } = await import("../../tools/release.mjs");
   const first = await inspect();
   // This includes the wrapper and server, in addition to the public inventory.
-  assert.equal(first.sha256, "f3b7710ef0142c2e2138e3c73fda661bdb19b9e040868831a553cc5c6221aecf");
-  assert.equal(first.reviewed, 289);
+  assert.equal(first.sha256, "263788d09c8d1f731f3ed51a9805d08dfb6b8478d14894f40c0ee32f8ee29b37");
+  assert.equal(first.reviewed, 292);
   assert.equal(first.version, "1.1.6");
   assert.doesNotMatch(first.manifest, /node_modules|\.env|\.apk|\.log|README/);
   assert.deepEqual(await inspect(), first);

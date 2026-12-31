@@ -33,12 +33,12 @@ export async function inspect(root = defaultRoot) {
     const match = /^([a-f0-9]{64})  (.+)$/.exec(line);
     if (!match) throw new Error("Invalid inventory line");
     const [, expected, name] = match;
-    if (!/^(index\.html|route\.html|data(?:-route)?\.json|style\.css|(?:scripts|assets|icons|images|media|fonts)\/[^.\\/:][^\\/:]*)$/.test(name)
+    if (!/^(index\.html|route\.html|data(?:-route)?\.json|(?:style|exercises)\.css|(?:scripts|assets|icons|images|media|fonts)\/[^.\\/:][^\\/:]*)$/.test(name)
         || files.has(name)) throw new Error("Unexpected or duplicate entry: " + name);
     if (digest(await read(name)) !== expected) throw new Error("Checksum mismatch: " + name);
     files.set(name, expected);
   }
-  if (files.size !== 285) throw new Error("Review changed public file count");
+  if (files.size !== 288) throw new Error("Review changed public file count");
   for (const name of support) files.set(name, digest(await read(name)));
   const manifest = [...files.keys()].sort().map(name => files.get(name) + "  " + name + "\n").join("");
   return { version: metadata.version, reviewed: files.size, manifest, sha256: digest(manifest) };

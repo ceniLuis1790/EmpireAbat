@@ -1,3 +1,6 @@
+import "./project-data.js";
+import { bindExercises } from "./exercises.js";
+
 // Register with Construct in the same module graph as the exported bootstrap.
 import "./main.js";
 
@@ -6,6 +9,7 @@ const tileGames = new Set([
 ]);
 
 window.runOnStartup(runtime => {
+  bindExercises(runtime);
   runtime.addEventListener("afteranylayoutstart", () => {
     if (!tileGames.has(runtime.layout.name)) return;
 

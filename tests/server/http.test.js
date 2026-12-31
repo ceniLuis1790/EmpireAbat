@@ -39,7 +39,8 @@ function request(url, method = "GET", instance = server) {
 
 test("both entry points and project data are served with isolation headers", async () => {
   for (const [url, file] of [["/", "index.html"], ["/route.html?v=1", "route.html"],
-    ["/data.json", "data.json"], ["/data-route.json", "data-route.json"], ["/style.css", "style.css"]]) {
+    ["/data.json", "data.json"], ["/data-route.json", "data-route.json"], ["/style.css", "style.css"],
+    ["/exercises.css", "exercises.css"]]) {
     const { status, headers, body } = await request(url);
     assert.equal(status, 200);
     assert.equal(headers["cross-origin-opener-policy"], "same-origin");
@@ -91,15 +92,15 @@ test("does not follow a linked file or directory", async t => {
   for (const url of ["/", "/scripts/main.js"]) assert.equal((await request(url, "GET", isolated)).status, 404);
 });
 
-test("CSP permits only local scripts and the exact route adapter", async () => {
-  const { createHash } = require("node:crypto");
-  const { body, headers } = await request("/route.html");
-  const [script] = [...body.toString().matchAll(/<script>([\s\S]*?)<\/script>/g)];
-  const hash = createHash("sha256").update(script[1].replaceAll("\r\n", "\n")).digest("base64");
-  const policy = headers["content-security-policy"].split("; ");
-  assert.deepEqual(policy.filter(d => d.startsWith("script-src")), [`script-src 'self' 'sha256-${hash}'`]);
-  assert.ok(policy.includes("default-src 'self'"));
-  assert.ok(policy.includes("form-action 'none'"));
+test("CSP allows scripts from this origin only, with no executable inline blocks", async () => {
+  for (const entry of ["/", "/route.html"]) {
+    const { body, headers } = await request(entry);
+    const policy = headers["content-security-policy"].split("; ");
+    assert.deepEqual(policy.filter(d => d.startsWith("script-src")), ["script-src 'self'"]);
+    assert.ok(policy.includes("default-src 'self'"));
+    assert.ok(policy.includes("form-action 'none'"));
+    assert.doesNotMatch(body.toString(), /<script(?![^>]*\bsrc=)/i);
+  }
   for (const url of ["/resources.sha256", "/core/server.js", "/scripts/unlisted.js"]) {
     assert.equal((await request(url)).status, 404);
   }

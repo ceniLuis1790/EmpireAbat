@@ -10,7 +10,8 @@ const publicFiles = new Map([
   ["route.html", "text/html; charset=utf-8"],
   ["data.json", "application/json; charset=utf-8"],
   ["data-route.json", "application/json; charset=utf-8"],
-  ["style.css", "text/css; charset=utf-8"]
+  ["style.css", "text/css; charset=utf-8"],
+  ["exercises.css", "text/css; charset=utf-8"]
 ]);
 const assets = {
   scripts: [".js", "text/javascript; charset=utf-8"],
@@ -46,9 +47,7 @@ function createServer(root = __dirname) {
       if (type === "audio/webm" && data.toString("ascii", 0, 3) === "ID3") return "audio/mpeg";
       if (type === "image/png" && data[0] === 0xff && data[1] === 0xd8) return "image/jpeg";
       return type;
-    },
-    // Only the route adapter has an inline script. See tests/server/http.test.js.
-    scriptHashes: ["sha256-jxbBVeSIoLtVyCiDuIC554hkJPqaPUj7SMeL21fI8WQ="]
+    }
   });
 }
 

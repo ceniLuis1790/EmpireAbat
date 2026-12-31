@@ -214,3 +214,30 @@ test.describe("touch navigation without a physical keyboard", () => {
     expect(errors).toEqual([]);
   });
 });
+
+test.describe("touch navigation in the school lesson", () => {
+  test.use({ isMobile: true, hasTouch: true, viewport: { width: 844, height: 390 } });
+  test("solve the separate school activity without a hardware keyboard", async ({ page }) => {
+    const errors = await openBook(page, "/route.html", "data-route.json");
+    await expectLayout(page, "ПазлСтраница");
+    async function tap(x, y) {
+      const box = await page.locator("canvas").boundingBox();
+      await page.touchscreen.tap(box.x + x * box.width / 1920, box.y + y * box.height / 1080);
+    }
+    await tap(672, 160);
+    await expectLayout(page, "Школа");
+    await tap(968, 382);
+    const keyboard = page.getByRole("group", { name: "Экранная клавиатура" });
+    await page.getByRole("button", { name: "Клавиатура", exact: true }).tap();
+    for (const key of ["С", "У", "Р", "Т", "Э", "Л", "П", "А", "Ш"]) {
+      await expect(page.getByRole("status")).toHaveText("");
+      await keyboard.getByRole("button", { name: key, exact: true }).tap();
+    }
+    await expect(page.getByRole("status")).toHaveText("Задание выполнено");
+    await expect(keyboard).toBeHidden();
+    await page.getByRole("button", { name: "Меню заданий" }).tap();
+    await page.getByRole("button", { name: "К списку заданий" }).tap();
+    await expectLayout(page, "ПазлСтраница");
+    expect(errors).toEqual([]);
+  });
+});
