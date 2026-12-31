@@ -50,3 +50,9 @@ local.properties
 /abat_used_files.txt
 /tmp_game_index*.html
 /screen-*-debug.png
+
+# Private Construct authoring projects and supporting rights documents
+*.c3p
+*.c3proj
+/construct-private/
+/rights-private/

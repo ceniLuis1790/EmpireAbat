@@ -1,10 +1,22 @@
-EmpireAbat licensing status
+EmpireAbat — licensing status / Статус лицензирования
 
-No project-wide license has been granted in this repository. This notice
-grants no permission to copy, modify, redistribute or sublicense the
-project or its educational materials. Rights provided by applicable law,
-platform terms and existing third-party licenses remain unaffected.
+ceniLuis1790 reserves the rights to their original software and ABAT
+teaching materials. No project-wide license or public license to the
+owner's educational content is granted here. The proposed MIT scope in
+docs/RIGHTS-REGISTER.md is unapproved. No file is newly licensed under
+MIT by this notice.
 
-The respective rights holders retain their rights. Obtain their permission
-for any use that requires it. See THIRD_PARTY_NOTICES.md for individual
-component notices, scope and outstanding provenance questions.
+Third-party rights and existing licenses remain in effect for the
+components they cover. Applicable law and platform terms are unaffected.
+Obtain permission from the relevant rights holders for uses requiring it.
+
+Автор ceniLuis1790 сохраняет права на собственный код и учебные материалы
+«Абат». Общая лицензия проекта и публичная лицензия на авторские учебные
+материалы не выдавались. Перечень файлов для MIT не утверждён. Этот документ
+не лицензирует файлы проекта по MIT.
+
+Действующие лицензии сторонних компонентов, применимое право и условия
+платформы сохраняют силу. Для использования, требующего разрешения,
+обратитесь к соответствующим правообладателям.
+
+See AUTHORSHIP.md, docs/RIGHTS-REGISTER.md and THIRD_PARTY_NOTICES.md.

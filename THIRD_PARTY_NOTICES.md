@@ -3,20 +3,24 @@
 **Release hold.** The two initial uploads (`7d85c36`, `1fc1fe3`) contain no
 project-wide license or documented transfer of rights. Git authorship, a package
 identifier and the availability of files on GitHub cannot establish ownership.
-No component is confirmed here as owned by the repository account. See [LICENSE](LICENSE).
+The [owner's statement](AUTHORSHIP.md) now identifies the original developer,
+maintainer and author of their own educational materials. It does not establish
+third-party permissions. See the [rights register](docs/RIGHTS-REGISTER.md)
+and [LICENSE](LICENSE).
 
 ## Export inventory at `1fc1fe3`
 
 [The web port notes](abat-web/README.md) describe extraction from an NW.js build.
 Both package manifests and the three Construct project data files report
 version `1.1.5`. The desktop manifest and project data identify
-`com.zemakhaliev.abat`. The tree contains exported files without a Construct
-authoring project or an NW.js executable.
+`com.zemakhaliev.abat`. The public tree contains exported files without a Construct
+authoring project or an NW.js executable. The owner has the private original
+and has not authorized its publication.
 
 | Component | Evidence and scope | Evidence still needed before redistribution |
 | --- | --- | --- |
 | Construct export | Scirra Construct generator tags in both `index.html` files, generated script headers, workers, runtime, object references and CSS. The port changes `scripts/main.js` from NW.js to HTML5. | Confirm the original exporter, applicable [Construct](https://www.construct.net/) agreement and permission for modified web exports, source hosting and each target platform. Check NW.js notices separately if ever packaging the desktop runtime. |
-| Lessons and interactions | Both `data.json` files and `abat-web/data-route.json` include layouts, events and content. They differ. | Identify the authors and source materials, with permission for educational text, adaptations, exercise logic and publication of exported data. |
+| Lessons and interactions | Both `data.json` files and `abat-web/data-route.json` include layouts, events and content. They differ. | Map the owner-declared lessons to source files and separate any borrowed elements. No public license for the original educational content has been granted. |
 | Artwork | Each export has 210 WebP images and one PNG icon. The web port adds `assets/route-tab.png` (JPEG). The four root captures include three JPEGs named `abat-web*.png` and one PNG. | Document artists, image sources, permitted uses and screenshot rights before distributing images, promotional captures or a public demo. |
 | Fonts | Both `fonts/` directories contain the same two TTF files. The copyright records in the name tables identify `!22! Soft 1992` for Jikharev and `Copyright (c) ParaGraph, 1997. All rights reserved.` for Propisi. Neither supplies license text or a license URL in the name table. | Obtain terms for web embedding, source distribution and app bundling. File names beginning with `ofont.ru_` and embedding flags alone cannot establish those rights. |
 | Audio | In each `media/` directory, 57 files have the `.webm` suffix. FFprobe identifies 49 MP3 files and 8 WebM/Opus files. The container tags inspected supply no license. | Document the recording sources, performer permissions and licenses for speech, effects and any underlying works. |
@@ -81,7 +85,15 @@ uses and attribution obligations. Keep private contracts and personal details
 out of the repository. Review current public availability with the rights
 holders and withhold further distribution of unresolved material.
 
-**Proposal for the owner.** Consider MIT for independently authored, separable
-code such as the local server and test harness once the relevant rights holders
-confirm the scope in writing. Document covered paths and exclusions, then
-approve the license text in a separate review. This proposal grants no rights.
+**MIT proposal on hold.** The nine proposed paths are listed individually
+in the rights register. The owner has deferred licensing. No project code
+receives a license from this proposal.
+
+## Separate Android prototype
+
+The draft Android reader and the local review patch use the Android SDK
+and Gradle tooling. No SDK redistribution is authorized by this repository.
+The local test configuration uses JUnit 4.13.2 (EPL-1.0) and Robolectric
+4.14.1 (MIT) according to their respective Maven POMs. These are test
+dependencies, excluded from the web candidate. Verify transitive notices
+separately before bundling any tools or publishing a reader build.
